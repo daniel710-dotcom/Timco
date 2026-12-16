@@ -279,9 +279,9 @@ const legalMilo=k=>{let v=null;for(const[f,x]of MILO)if(f<=k)v=x;return v};
 /* ---------- Zustand ---------- */
 const LS='arbeitszeit.v1';
 const DEF={model:'hourly',rates:[{from:'2000-01-01',rate:15}],salary:0,currency:'EUR',state:'',milo:{},minijob:true,defStart:'08:00',defEnd:'16:00',defPause:0,otMode:'plan',target:0,startDate:''};
-let S={settings:{...DEF},days:{}};
+let S={settings:{...DEF},days:{},tomb:{},setU:0};
 let ver=0,C=null;
-try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.days){S={settings:{...DEF,...j.settings},days:j.days}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.days){S={settings:{...DEF,...j.settings},days:j.days,tomb:j.tomb||{},setU:+j.setU||0}}}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const st=()=>S.settings;
 let cf;const mkCf=()=>{try{cf=new Intl.NumberFormat('de-DE',{style:'currency',currency:st().currency||'EUR'})}catch(e){cf=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'})}};mkCf();
@@ -390,11 +390,12 @@ async function initCloud(){
 }
 
 /* ---------- Änderungen ---------- */
-function changed(persist=true){ver++;C=null;if(persist)saveLocal();else saveLocal();render()}
+function changed(persist=true){ver++;C=null;saveLocal();render();if(persist)ghSoon()}
+function touch(k){if(!S.tomb)S.tomb={};if(S.days[k]){S.days[k].u=Date.now();delete S.tomb[k]}else S.tomb[k]=Date.now()}
 let undoFn=null;
-function setDay(k,part,val){const prev=S.days[k]?JSON.parse(JSON.stringify(S.days[k])):null;const d=S.days[k]||(S.days[k]={});if(val)d[part]=val;else delete d[part];if(!d.p&&!d.a)delete S.days[k];changed();queue(docId(k));return prev}
-function restoreDay(k,prev){if(prev)S.days[k]=prev;else delete S.days[k];changed();queue(docId(k))}
-let setT=null,setDirty=false;function saveSettings(){setDirty=true;C=null;ver++;saveLocal();clearTimeout(setT);setT=setTimeout(()=>{queue('settings');(chains.settings||Promise.resolve()).then(()=>{setDirty=false})},500);if(!col)setDirty=false;renderNonSettings()}
+function setDay(k,part,val){const prev=S.days[k]?JSON.parse(JSON.stringify(S.days[k])):null;const d=S.days[k]||(S.days[k]={});if(val)d[part]=val;else delete d[part];if(!d.p&&!d.a)delete S.days[k];touch(k);changed();queue(docId(k));return prev}
+function restoreDay(k,prev){if(prev)S.days[k]=prev;else delete S.days[k];touch(k);changed();queue(docId(k))}
+let setT=null,setDirty=false;function saveSettings(){setDirty=true;S.setU=Date.now();ghSoon();C=null;ver++;saveLocal();clearTimeout(setT);setT=setTimeout(()=>{queue('settings');(chains.settings||Promise.resolve()).then(()=>{setDirty=false})},500);if(!col)setDirty=false;renderNonSettings()}
 
 /* ---------- UI-Helfer ---------- */
 let tT;function toast(msg,undo){$('#tMsg').textContent=msg;const u=$('#tUndo');u.hidden=!undo;undoFn=undo||null;$('#toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},undo?6000:2800)}
@@ -591,8 +592,15 @@ function rSet(){const s=st(),y=new Date().getFullYear(),R=s.rates&&s.rates.lengt
   <div class="row"><button class="btn" id="xJson">Backup speichern</button><button class="btn" id="xImp">Backup laden</button></div>
   <button class="btn dan" id="xDel" style="align-self:flex-start">Alle Arbeitszeiten löschen</button>
  </div>
+ ${STANDALONE?`<div class="card"><h2>Geräte-Sync</h2>${gh?`
+  <p class="hint">Verbunden über GitHub. Alle Geräte mit demselben Token zeigen dieselben Daten.<br>Letzter Abgleich: ${ghLast?pad(ghLast.getHours())+':'+pad(ghLast.getMinutes())+' Uhr':'–'}${ghErr?` · <b style="color:var(--bad)">${esc(ghErr)}</b>`:''}</p>
+  <div class="row"><button class="btn pri" id="ghNow">Jetzt synchronisieren</button><button class="btn dan" id="ghOff">Trennen</button></div>`:`
+  <p class="hint">Damit Handy und PC dieselben Daten haben: Erstelle bei GitHub einen Token mit dem Recht „gist“ und füge ihn hier auf jedem Gerät ein. Die Daten liegen dann in einem privaten Gist in deinem GitHub-Konto.</p>
+  <a class="btn" href="https://github.com/settings/tokens/new?scopes=gist&description=Arbeitszeit-App" target="_blank" rel="noopener" style="align-self:flex-start">1. Token bei GitHub erstellen ↗</a>
+  <label class="fl">2. Token einfügen<input type="password" id="ghTok" autocomplete="off" spellcheck="false" placeholder="ghp_…"></label>
+  <button class="btn pri" id="ghOn" style="align-self:flex-start">3. Verbinden</button>`}</div>`:''}
  </div>`;
- const sv={'Gehalt':s.model==='fixed'?money(s.salary||0)+' / Monat':money(rateAt(today()))+' / Std.','Minijob':s.minijob?'Grenze '+money(limitFor(mKey(today()))):'aus','Feiertage':(STATES.find(x=>x[0]===(s.state||''))||STATES[0])[1].replace('Nur bundesweite Feiertage','bundesweit'),'Persönliche Arbeitszeiten':`${s.defStart}–${s.defEnd} Uhr`,'Daten':Object.keys(S.days).length+' Tage'};
+ const sv={'Gehalt':s.model==='fixed'?money(s.salary||0)+' / Monat':money(rateAt(today()))+' / Std.','Minijob':s.minijob?'Grenze '+money(limitFor(mKey(today()))):'aus','Feiertage':(STATES.find(x=>x[0]===(s.state||''))||STATES[0])[1].replace('Nur bundesweite Feiertage','bundesweit'),'Persönliche Arbeitszeiten':`${s.defStart}–${s.defEnd} Uhr`,'Daten':Object.keys(S.days).length+' Tage','Geräte-Sync':gh?(ghErr?'Fehler':'aktiv'):'aus'};
  $$('#v-einstellungen .set>.card').forEach(c=>{const h=c.querySelector('h2'),t=h.textContent,d=D.createElement('details'),sm=D.createElement('summary'),b=D.createElement('div'),v=D.createElement('span');d.className='card sd';d.dataset.k=t;d.open=!!setOpen[t];v.className='sv num';v.textContent=sv[t]||'';b.className='sb';h.remove();while(c.firstChild)b.appendChild(c.firstChild);sm.append(h,v);d.append(sm,b);c.replaceWith(d)});
  $$('[data-sync]').forEach(paintSync);bindSet()}
 let setOpen={};
@@ -618,10 +626,13 @@ function bindSet(){const s=new Proxy({},{get:(_,p)=>st()[p],set:(_,p,v)=>(st()[p
  on('xXlsx','click',xlsx);
  on('xJson','click',()=>saveFile(`arbeitszeit-backup-${today()}.json`,JSON.stringify({app:'arbeitszeit',v:1,exported:new Date().toISOString(),settings:st(),days:S.days},null,1),'application/json'));
  on('xImp','click',()=>$('#impFile').click());
- on('xDel','click',async()=>{if(!await ask('Alle Arbeitszeiten löschen?','Geplante und tatsächliche Zeiten werden endgültig entfernt. Einstellungen bleiben erhalten. Tipp: Vorher ein Backup speichern.','Alles löschen',true))return;const ids=Object.keys(S.days).map(docId);S.days={};changed();bulk(ids);toast('Alle Arbeitszeiten gelöscht')})}
+ on('ghOn','click',async()=>{const v=$('#ghTok').value.trim();if(!v){toast('Bitte Token einfügen');return}gh={token:v};ghSave();await ghSync();if(ghErr.startsWith('Token')){gh=null;ghSave();setSync('local');toast('Token ungültig – bitte prüfen')}else if(ghErr)toast(ghErr);else toast('Verbunden – Daten werden synchronisiert');rSet()});
+ on('ghNow','click',async()=>{await ghSync();toast(ghErr||'Synchronisiert')});
+ on('ghOff','click',async()=>{if(!await ask('Sync trennen?','Die Daten bleiben auf diesem Gerät und in GitHub erhalten. Dieses Gerät gleicht sich nur nicht mehr ab.','Trennen'))return;gh=null;ghSave();ghErr='';setSync('local');rSet()});
+ on('xDel','click',async()=>{if(!await ask('Alle Arbeitszeiten löschen?','Geplante und tatsächliche Zeiten werden endgültig entfernt. Einstellungen bleiben erhalten. Tipp: Vorher ein Backup speichern.','Alles löschen',true))return;const ids=Object.keys(S.days).map(docId);const dk=Object.keys(S.days);S.days={};dk.forEach(touch);changed();bulk(ids);toast('Alle Arbeitszeiten gelöscht')})}
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j.days!=='object')throw 0;const days={};for(const k in j.days){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const d=j.days[k],o={};for(const p of['p','a'])if(d&&d[p]&&toMin(d[p].s)!=null&&toMin(d[p].e)!=null)o[p]={s:String(d[p].s).slice(0,5),e:String(d[p].e).slice(0,5),b:Math.max(0,parseInt(d[p].b)||0),n:String(d[p].n||'').slice(0,500)};if(o.p||o.a)days[k]=o}
  if(!await ask('Backup laden?',`${Object.keys(days).length} Tage werden geladen und ersetzen die aktuellen Daten.`,'Laden'))return;
- const old=Object.keys(S.days);S.days=days;if(j.settings)S.settings={...DEF,...j.settings};HC={};mkCf();changed();bulk(['settings',...new Set([...old,...Object.keys(days)].map(docId))]);toast('Backup geladen')}catch(err){toast('Datei konnte nicht gelesen werden')}});
+ const old=Object.keys(S.days);S.days=days;new Set([...old,...Object.keys(days)]).forEach(touch);if(j.settings){S.settings={...DEF,...j.settings};S.setU=Date.now()}HC={};mkCf();changed();bulk(['settings',...new Set([...old,...Object.keys(days)].map(docId))]);toast('Backup geladen')}catch(err){toast('Datei konnte nicht gelesen werden')}});
 
 /* Export */
 let DL=null;if(window.claude?.use)claude.use('downloads').then(x=>DL=x).catch(()=>{});
@@ -673,7 +684,7 @@ function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),c=compute(),s=st(),T=sta
   const mn=span(s1,e1,b);if(mn<=0){$('#fErr').textContent=toMin(s1)===toMin(e1)?'Beginn und Ende sind gleich.':'Die Pause ist länger als die Arbeitszeit.';return}
   if(mn>24*60){$('#fErr').textContent='Mehr als 24 Stunden sind nicht möglich.';return}
   const val={s:s1,e:e1,b,n};const prev=setDay(k,stab,val);
-  let extra=0;if(!T&&rep&&rep.checked&&$('#fRepTo').value){for(let x=addDays(k,7);x<=$('#fRepTo').value&&extra<104;x=addDays(x,7)){const dd=S.days[x]||(S.days[x]={});dd.p={...val};extra++;queue(docId(x))}if(extra)changed()}
+  let extra=0;if(!T&&rep&&rep.checked&&$('#fRepTo').value){for(let x=addDays(k,7);x<=$('#fRepTo').value&&extra<104;x=addDays(x,7)){const dd=S.days[x]||(S.days[x]={});dd.p={...val};touch(x);extra++;queue(docId(x))}if(extra)changed()}
   closeSheet();toast(T?`Gespeichert: ${dur(mn)}`:extra?`Plan gespeichert (+${extra} Wochen)`:'Plan gespeichert',extra?null:()=>restoreDay(k,prev))}}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#cov').hidden)$('#cNo').click();else if(!$('#ov').hidden)closeSheet()}});
@@ -691,7 +702,38 @@ let lastDay=today();const dayTick=()=>{const t=today();if(t===lastDay)return;if(
 setInterval(dayTick,60000);D.addEventListener('visibilitychange',()=>{if(!D.hidden)dayTick()});
 
 const hot=window.claude?.hot;
-const boot=d=>{cm=mKey(today());if(d&&d.range)range=d.range;go();initCloud()};
+
+/* ---------- Geräte-Sync über GitHub Gist (nur ohne Claude) ---------- */
+const STANDALONE=!window.claude?.use,GHK='arbeitszeit.gh',GF='arbeitszeit-daten.json',GA='https://api.github.com';
+let gh=null;try{gh=JSON.parse(localStorage.getItem(GHK)||'null')}catch(e){}
+let ghBusy=false,ghAgain=false,ghT=null,ghLast=null,ghErr='';
+const ghSave=()=>{try{gh?localStorage.setItem(GHK,JSON.stringify(gh)):localStorage.removeItem(GHK)}catch(e){}};
+async function ghReq(path,opt={}){const r=await fetch(GA+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+gh.token,...(opt.body?{'Content-Type':'application/json'}:{})}});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
+const ghPayload=()=>JSON.stringify({app:'arbeitszeit',v:2,saved:new Date().toISOString(),settings:st(),setU:S.setU||0,days:S.days,tomb:S.tomb||{}});
+async function ghFind(){for(let pg=1;pg<=5;pg++){const l=await ghReq('/gists?per_page=100&page='+pg);const g=l.find(x=>x.files&&x.files[GF]);if(g)return g.id;if(l.length<100)break}
+ const g=await ghReq('/gists',{method:'POST',body:JSON.stringify({description:'Arbeitszeit-App – Daten (nicht löschen)',public:false,files:{[GF]:{content:ghPayload()}}})});return g.id}
+function ghMerge(R){let push=false,pull=false;const rd=R.days||{},rt=R.tomb||{},ld=S.days,lt=S.tomb||(S.tomb={});
+ const ts=(d,t,k)=>d[k]?(+d[k].u||0):(k in t?+t[k]:-1);
+ for(const k of new Set([...Object.keys(ld),...Object.keys(lt),...Object.keys(rd),...Object.keys(rt)])){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const a=ts(ld,lt,k),b=ts(rd,rt,k);
+  if(b>a){pull=true;if(rd[k]){const o={u:b};if(rd[k].p)o.p={...rd[k].p};if(rd[k].a)o.a={...rd[k].a};ld[k]=o;delete lt[k]}else{delete ld[k];lt[k]=b}}
+  else if(a>b)push=true}
+ if((+R.setU||0)>(+S.setU||0)&&R.settings){const old=st().state;S.settings={...DEF,...R.settings};S.setU=+R.setU;if(old!==st().state)HC={};mkCf();pull=true}
+ else if((+S.setU||0)>(+R.setU||0)||!R.settings)push=true;
+ return{push,pull}}
+async function ghSync(){if(!STANDALONE||!gh||!gh.token)return;if(ghBusy){ghAgain=true;return}ghBusy=true;setSync('wait');
+ try{if(!gh.id){gh.id=await ghFind();ghSave()}
+  let g;try{g=await ghReq('/gists/'+gh.id)}catch(e){if(e.status!==404)throw e;gh.id=await ghFind();ghSave();g=await ghReq('/gists/'+gh.id)}
+  const f=g.files&&g.files[GF];let R={};if(f){let txt=f.content;if(f.truncated&&f.raw_url)txt=await (await fetch(f.raw_url,{cache:'no-store'})).text();try{R=JSON.parse(txt||'{}')||{}}catch(e){R={}}}
+  const{push,pull}=ghMerge(R);
+  if(pull){ver++;C=null;saveLocal();render()}
+  if(push||!f)await ghReq('/gists/'+gh.id,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:ghPayload()}}})});
+  ghLast=new Date();ghErr='';setSync('ok')}
+ catch(e){ghErr=e.status===401?'Token ungültig oder abgelaufen':(e.status===403||e.status===429)?'GitHub-Limit erreicht – später erneut':'Keine Verbindung – lokal gespeichert';setSync(e.status===401?'err':'off')}
+ finally{ghBusy=false;if(view==='einstellungen'&&!$('#v-einstellungen').contains(D.activeElement))rSet();if(ghAgain){ghAgain=false;ghSync()}}}
+const ghSoon=()=>{if(!STANDALONE||!gh)return;clearTimeout(ghT);ghT=setTimeout(ghSync,1500)};
+setInterval(()=>{if(!D.hidden)ghSync()},120000);
+D.addEventListener('visibilitychange',()=>{if(!D.hidden)ghSync()});
+const boot=d=>{cm=mKey(today());if(d&&d.range)range=d.range;go();initCloud();ghSync()};
 hot?.snapshot?.(()=>({range}));
 if(hot?.ready)hot.ready(boot);else boot(hot?.data||{});
 }
