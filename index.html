@@ -157,6 +157,9 @@ a.btn{text-decoration:none;color:inherit}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
 .sh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
 .sh h2{font-size:22px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.pick .btn{flex-direction:column;gap:2px;min-height:68px;padding:8px}
+.pick small{font-size:13px;font-weight:600;opacity:.75}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--soft);border-radius:14px;padding:4px;gap:4px}
 .seg button{border:0;background:none;min-height:40px;border-radius:11px;font-weight:700;color:var(--mut);font-size:15px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
@@ -464,7 +467,7 @@ function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mo
     <div class="card tile"><div class="l">Vormonat</div><div class="v num">${hrs(p.min)}</div><div class="s num">${money(p.earn)}</div></div>
     <div class="card tile"><div class="l">Gesamt</div><div class="v num">${hrs(c.totMin)}</div><div class="s num">${money(c.totEarn)}</div></div>
    </div>
-   <div class="card"><div class="row sp" style="margin-bottom:12px"><h2 style="margin:0">Vergleich zum Vormonat</h2><a href="#statistik" class="btn sm ghost">Statistik</a></div>
+   <div class="card"><div class="row sp" style="margin-bottom:12px"><h2 style="margin:0">Vergleich zum Vormonat</h2><a href="#statistik" class="btn sm">Zur Statistik <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <div class="cmp">
      <div class="cr"><span class="mut" style="font-weight:600">Stunden</span><div class="bars"><div class="b c" style="width:${m.min/mx*100}%"></div><div class="b" style="width:${p.min/mx*100}%"></div></div>${chg(m.min,p.min)}</div>
      <div class="cr"><span class="mut" style="font-weight:600">Verdienst</span><div class="bars"><div class="b c" style="width:${m.earn/mxe*100}%"></div><div class="b" style="width:${p.earn/mxe*100}%"></div></div>${chg(m.earn,p.earn)}</div>
@@ -684,6 +687,16 @@ let sk=null,stab='a';
 const canPlan=k=>k>=today()||!!(S.days[k]&&S.days[k].p);
 function openDay(k,tab){sk=k;const d=S.days[k]||{};stab=tab||(d.a?'a':d.p?'p':k<=today()?'a':'p');if(stab==='p'&&!canPlan(k))stab='a';rSheet();$('#ov').hidden=false;setTimeout(()=>{const f=$('#sheet input');f&&matchMedia('(min-width:700px)').matches&&f.focus()},50)}
 function closeSheet(){$('#ov').hidden=true;sk=null}
+function openPick(){sk=null;const t=today(),y=addDays(t,-1),go=k=>openDay(k,k<=today()?'a':undefined);
+ $('#sheet').innerHTML=`<div class="grab"></div>
+ <div class="sh"><h2 id="shTitle">Zeit eintragen</h2><button class="iconbtn" id="shX" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+ <p class="hint">Für welchen Tag möchtest du etwas eintragen?</p>
+ <div class="pick"><button class="btn pri" data-pk="${t}">Heute<small>${midDate(t)}</small></button><button class="btn" data-pk="${y}">Gestern<small>${midDate(y)}</small></button></div>
+ <label class="fl" style="margin-top:16px">Anderes Datum<input type="date" id="pkD" value="${t}"></label>
+ <div class="acts"><button class="btn pri" id="pkGo">Weiter</button></div>`;
+ $('#ov').hidden=false;$('#shX').onclick=closeSheet;
+ $$('[data-pk]').forEach(b=>b.onclick=()=>go(b.dataset.pk));
+ $('#pkGo').onclick=()=>{const v=$('#pkD').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('Bitte ein Datum auswählen');return}go(v)}}
 function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),c=compute(),s=st(),T=stab==='a';
  const f=T?(d.a||(d.p?{s:'',e:'',b:d.p.b||0}:{s:'',e:'',b:0})):(d.p||{s:s.defStart,e:s.defEnd,b:s.defPause||0,n:''});
  $('#sheet').innerHTML=`<div class="grab"></div>
@@ -718,7 +731,7 @@ function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),c=compute(),s=st(),T=sta
  const cp=$('#fCopy');if(cp)cp.onclick=()=>{$('#fS').value=d.p.s;$('#fE').value=d.p.e;$('#fB').value=d.p.b||0;upd()};
  const del=$('#fDel');if(del)del.onclick=()=>{const prev=setDay(k,stab,null);closeSheet();toast(T?'Ist-Zeit gelöscht':'Plan gelöscht',()=>restoreDay(k,prev))};
  $('#dayForm').onsubmit=e=>{e.preventDefault();const s1=$('#fS').value,e1=$('#fE').value,b=Math.max(0,parseInt($('#fB').value)||0),n=$('#fN').value.trim();
-  if(!s1||!e1){let first=null;for(const[i,v,t]of[['fS',s1,'Bitte Beginn angeben'],['fE',e1,'Bitte Ende angeben']])if(!v){$('#'+i).classList.add('bad');$('#'+i+'Err').textContent=t;first=first||$('#'+i)}first.scrollIntoView({block:'center',behavior:'smooth'});first.focus();return}
+  if(!s1||!e1){let first=null;for(const[i,v,t]of[['fS',s1,'Bitte Beginn angeben'],['fE',e1,'Bitte Ende angeben']])if(!v){$('#'+i).classList.add('bad');$('#'+i+'Err').textContent=t;first=first||$('#'+i)}first.scrollIntoView({block:'center',behavior:'smooth'});return}
   const mn=span(s1,e1,b);if(mn<=0){$('#fErr').textContent=toMin(s1)===toMin(e1)?'Beginn und Ende sind gleich.':'Die Pause ist länger als die Arbeitszeit.';return}
   if(mn>24*60){$('#fErr').textContent='Mehr als 24 Stunden sind nicht möglich.';return}
   const val={s:s1,e:e1,b,n};const prev=setDay(k,stab,val);
@@ -733,7 +746,7 @@ D.addEventListener('click',e=>{const t=e.target.closest('[data-day],[data-quick]
  if(t.matches('.bx')){selM=t.dataset.mk;statsDraw&&statsDraw();return}
  if(t.dataset.range){range=+t.dataset.range;rStats();return}
  if(t.dataset.copyplan){const k=t.dataset.copyplan,d=S.days[k];if(d&&d.p){const prev=setDay(k,'a',{s:d.p.s,e:d.p.e,b:d.p.b||0,n:''});toast(`Gespeichert: ${dur(dayMin(S.days[k]))}`,()=>restoreDay(k,prev))}return}
- if(t.hasAttribute('data-quick')){openDay(today(),'a');return}
+ if(t.hasAttribute('data-quick')){openPick();return}
  openDay(t.dataset.day,t.dataset.tab)});
 
 /* Tageswechsel / Sichtbarkeit */
