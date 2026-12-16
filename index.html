@@ -490,7 +490,7 @@ function changed(persist=true){ver++;C=null;saveLocal();render();if(persist)ghSo
 function touch(k){if(!S.tomb)S.tomb={};if(S.days[k]){S.days[k].u=Date.now();delete S.tomb[k]}else S.tomb[k]=Date.now()}
 let undoFn=null;
 const LOGMAX=400,logKey=e=>e.t+'|'+e.k+'|'+e.m;
-function mergeLog(a,b){const m=new Map();for(const e of[...(a||[]),...(b||[])])if(e&&e.t&&typeof e.m==='string')m.set(logKey(e),{t:+e.t,k:String(e.k||''),m:e.m.slice(0,200)});return[...m.values()].sort((x,y)=>x.t-y.t).slice(-LOGMAX)}
+function mergeLog(a,b){const m=new Map(),lr=+(S.settings&&S.settings.logR)||0;for(const e of[...(a||[]),...(b||[])])if(e&&+e.t>=lr&&e.t&&typeof e.m==='string')m.set(logKey(e),{t:+e.t,k:String(e.k||''),m:e.m.slice(0,200)});return[...m.values()].sort((x,y)=>x.t-y.t).slice(-LOGMAX)}
 function logAdd(k,m){S.log=mergeLog(S.log,[{t:Date.now(),k,m}]);queue('log')}
 const isLocked=k=>{const mk=k.length>7?mKey(k):k,s=st();if((s.locked||{})[mk])return true;return mk<mKey(today())&&!(s.unlocked||{})[mk]};
 const fmtTS=t=>{const d=new Date(t);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+', '+pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -730,6 +730,7 @@ function rSet(){const s=st(),y=new Date().getFullYear(),R=s.rates&&s.rates.lengt
   <div class="row"><button class="btn" id="xCsv">CSV exportieren</button><button class="btn" id="xXlsx">Excel exportieren</button><button class="btn" id="xCopy">CSV kopieren</button></div>
   <div class="row"><button class="btn" id="xJson">Backup speichern</button><button class="btn" id="xImp">Backup laden</button></div>
   <button class="btn dan" id="xDel" style="align-self:flex-start">Alle Arbeitszeiten löschen</button>
+  <div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px"><b>Neu starten</b><p class="hint" style="margin:0">Z. B. bei einem neuen Job: Löscht alle Arbeitszeiten, Einstellungen (Arbeitgeber, Lohn, Abrechnungen, Monatsabschlüsse) und den Änderungsverlauf. Nur Hell/Dunkel und Design bleiben.</p><button class="btn dan" id="xReset" style="align-self:flex-start">Alle Daten löschen</button></div>
  </div>
  ${STANDALONE?`<div class="card"><h2>Geräte-Sync</h2>${gh?`
   <p class="hint">Verbunden über GitHub. Alle Geräte mit demselben Token zeigen dieselben Daten.<br>Letzter Abgleich: ${ghLast?pad(ghLast.getHours())+':'+pad(ghLast.getMinutes())+' Uhr':'–'}${ghErr?` · <b style="color:var(--bad)">${esc(ghErr)}</b>`:''}</p>
@@ -770,11 +771,17 @@ function bindSet(){const s=new Proxy({},{get:(_,p)=>st()[p],set:(_,p,v)=>(st()[p
  on('xCsv','click',()=>saveFile(`arbeitszeiten-${today()}.csv`,'﻿'+csv(),'text/csv'));
  on('xCopy','click',async()=>{try{await navigator.clipboard.writeText(csv());toast('CSV in die Zwischenablage kopiert')}catch(e){toast('Kopieren nicht möglich')}});
  on('xXlsx','click',xlsx);
- on('xJson','click',()=>saveFile(`arbeitszeit-backup-${today()}.json`,JSON.stringify({app:'arbeitszeit',v:1,exported:new Date().toISOString(),settings:st(),days:S.days},null,1),'application/json'));
+ on('xJson','click',()=>saveFile(`timco-backup-${today()}.json`,JSON.stringify({app:'arbeitszeit',v:1,exported:new Date().toISOString(),settings:st(),days:S.days},null,1),'application/json'));
  on('xImp','click',()=>$('#impFile').click());
  on('ghOn','click',async()=>{const v=$('#ghTok').value.trim();if(!v){toast('Bitte Token einfügen');return}gh={token:v};ghSave();await ghSync();if(ghErr.startsWith('Token')){gh=null;ghSave();setSync('local');toast('Token ungültig – bitte prüfen')}else if(ghErr)toast(ghErr);else toast('Verbunden – Daten werden synchronisiert');rSet()});
  on('ghNow','click',async()=>{await ghSync();toast(ghErr||'Synchronisiert')});
  on('ghOff','click',async()=>{if(!await ask('Sync trennen?','Die Daten bleiben auf diesem Gerät und in GitHub erhalten. Dieses Gerät gleicht sich nur nicht mehr ab.','Trennen'))return;gh=null;ghSave();ghErr='';setSync('local');rSet()});
+ on('xReset','click',async()=>{
+  if(await ask('Vorher Backup speichern?','Mit einem Backup kannst du deine bisherigen Daten später wiederherstellen (Einstellungen → Daten → Backup laden).','Backup speichern')){$('#xJson').click();await new Promise(r=>setTimeout(r,800))}
+  if(!await ask('Wirklich alle Daten löschen?','Alle Arbeitszeiten, Einstellungen und der Verlauf werden endgültig gelöscht – auch auf deinen anderen Geräten. Das kann nicht rückgängig gemacht werden.','Alle Daten löschen',true))return;
+  const s=st(),ids=Object.keys(S.days).map(docId),dk=Object.keys(S.days);S.days={};dk.forEach(touch);
+  S.settings={...JSON.parse(JSON.stringify(DEF)),mode:s.mode,design:s.design,logR:Date.now()};S.log=[];HC={};mkCf();
+  saveSettings();logAdd('','Neustart: alle Daten gelöscht');changed();bulk(ids);applyTheme();setOpen={};render();toast('Alle Daten gelöscht – viel Erfolg im neuen Job!')});
  on('xDel','click',async()=>{if(!await ask('Alle Arbeitszeiten löschen?','Geplante und tatsächliche Zeiten werden endgültig entfernt. Einstellungen bleiben erhalten. Tipp: Vorher ein Backup speichern.','Alles löschen',true))return;const ids=Object.keys(S.days).map(docId);const dk=Object.keys(S.days);S.days={};dk.forEach(touch);logAdd('','Alle Arbeitszeiten gelöscht');changed();bulk(ids);toast('Alle Arbeitszeiten gelöscht')})}
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j.days!=='object')throw 0;const days={};for(const k in j.days){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const d=j.days[k],o={};for(const p of['p','a'])if(d&&d[p]&&toMin(d[p].s)!=null&&toMin(d[p].e)!=null)o[p]={s:String(d[p].s).slice(0,5),e:String(d[p].e).slice(0,5),b:Math.max(0,parseInt(d[p].b)||0),n:String(d[p].n||'').slice(0,500)};if(o.p||o.a)days[k]=o}
  if(!await ask('Backup laden?',`${Object.keys(days).length} Tage werden geladen und ersetzen die aktuellen Daten.`,'Laden'))return;
