@@ -116,6 +116,37 @@ body.nofab .fab{display:none}
 .li:last-child{border-bottom:0}
 .li:hover{background:var(--soft)}
 .li .d{width:46px;flex:none;text-align:center;border-radius:12px;background:var(--soft);padding:5px 0;line-height:1.1}
+.er{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;min-height:64px;color:inherit;font:inherit;cursor:pointer}
+.er:last-child{border-bottom:0}.er:hover{background:var(--soft);border-radius:12px}
+.er .d{width:48px;flex:none;text-align:center;border-radius:14px;padding:6px 0;line-height:1.05;background:var(--soft)}
+.er .d b{display:block;font-size:19px}.er .d small{font-size:12px;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.03em}
+.er.a .d{background:var(--ink);color:var(--bg)}.er.p .d{background:var(--yel);color:var(--on)}.er.o .d{background:var(--opensoft);color:var(--open);box-shadow:inset 0 0 0 1.5px var(--open)}
+.er .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.er .t{font-size:16px;font-weight:800;letter-spacing:-.01em}.er .t small{font-size:13px;color:var(--mut);font-weight:600;margin-left:3px}
+.er .ch{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.ec{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec svg{width:13px;height:13px;flex:none}
+.ec.h{background:var(--holsoft);color:var(--hol)}.ec.p{background:var(--yelsoft);color:var(--yelink)}.ec.o{background:var(--opensoft);color:var(--open)}.ec.n{font-weight:600;font-style:italic}
+.er .r{text-align:right;flex:none}.er .r b{display:block;font-size:16px;font-weight:800}.er .r small{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-top:2px}
+.card.mc{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden}.card.mc>*{margin:0!important}
+.mc .hd{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--soft)}
+.mc .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.mc .ic svg{width:22px;height:22px}
+.mc.lk .hd{background:var(--ink);color:var(--bg)}.mc.lk .ic{background:var(--yel);color:var(--on);box-shadow:none}.mc.lk .hd .x span{color:inherit;opacity:.7}
+.mc .x{flex:1;min-width:0}.mc .x b{display:block;font-size:17px;font-weight:800}.mc .x span{display:block;font-size:13.5px;color:var(--mut);font-weight:600;margin-top:2px}
+.mc.lk .hd .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+.mc .sec{padding:16px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.mc .sec h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:800}
+.mc .doc{display:flex;align-items:center;gap:12px}
+.mc .doc .ic{box-shadow:none;background:var(--soft)}
+.mc .doc .x b{font-size:15px}
+.mc .cmp{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14.5px}
+.mc .cmp dt{color:var(--mut);font-weight:600}.mc .cmp dd{margin:0;text-align:right;font-weight:700}
+.mc .res{display:flex;align-items:center;gap:8px;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14.5px}
+.mc .res.ok{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}.mc .res.bad{background:var(--holsoft);color:var(--bad)}
+.mc .res svg{width:22px;height:22px;flex:none;margin-top:1px}.mc .res{align-items:flex-start}
+.mc .res small{display:block;font-weight:600;font-size:13px;opacity:.9;margin-top:2px}
+.eur{position:relative}.eur input{padding-right:34px}.eur::after{content:'€';position:absolute;right:14px;bottom:13px;color:var(--mut);font-weight:700;pointer-events:none}
 .li .d b{display:block;font-size:19px}.li .d small{font-size:13px;color:var(--mut);font-weight:600}
 .li .m{flex:1}.li .m b{display:block;font-size:15px}.li .m span{font-size:14px;color:var(--mut)}
 .li .r{text-align:right;font-weight:700;font-size:15px}.li .r small{display:block;color:var(--mut);font-weight:600;font-size:13px}
@@ -328,7 +359,7 @@ const legalMilo=k=>{let v=null;for(const[f,x]of MILO)if(f<=k)v=x;return v};
 
 /* ---------- Zustand ---------- */
 const LS='arbeitszeit.v1';
-const DEF={model:'hourly',rates:[{from:'2000-01-01',rate:15}],salary:0,currency:'EUR',state:'',milo:{},minijob:true,defStart:'08:00',defEnd:'16:00',defPause:0,otMode:'plan',target:0,startDate:'',employer:'',empSince:'',name:'',mode:'auto',design:'standard',ferien:true,pay:{},locked:{}};
+const DEF={model:'hourly',rates:[{from:'2000-01-01',rate:15}],salary:0,currency:'EUR',state:'',milo:{},minijob:true,defStart:'08:00',defEnd:'16:00',defPause:0,otMode:'plan',target:0,startDate:'',employer:'',empSince:'',name:'',mode:'auto',design:'standard',ferien:true,pay:{},locked:{},unlocked:{}};
 let S={settings:{...DEF},days:{},tomb:{},setU:0,log:[]};
 let ver=0,C=null;
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.days){S={settings:{...DEF,...j.settings},days:j.days,tomb:j.tomb||{},setU:+j.setU||0,log:Array.isArray(j.log)?j.log:[]}}}catch(e){}
@@ -448,7 +479,7 @@ let undoFn=null;
 const LOGMAX=400,logKey=e=>e.t+'|'+e.k+'|'+e.m;
 function mergeLog(a,b){const m=new Map();for(const e of[...(a||[]),...(b||[])])if(e&&e.t&&typeof e.m==='string')m.set(logKey(e),{t:+e.t,k:String(e.k||''),m:e.m.slice(0,200)});return[...m.values()].sort((x,y)=>x.t-y.t).slice(-LOGMAX)}
 function logAdd(k,m){S.log=mergeLog(S.log,[{t:Date.now(),k,m}]);queue('log')}
-const isLocked=k=>!!(st().locked||{})[k.length>7?mKey(k):k];
+const isLocked=k=>{const mk=k.length>7?mKey(k):k,s=st();if((s.locked||{})[mk])return true;return mk<mKey(today())&&!(s.unlocked||{})[mk]};
 const fmtTS=t=>{const d=new Date(t);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+', '+pad(d.getHours())+':'+pad(d.getMinutes())};
 const fmtD=k=>k.split('-').reverse().join('.');
 function setDay(k,part,val){if(isLocked(k)){toast('Dieser Monat ist abgeschlossen');return S.days[k]?JSON.parse(JSON.stringify(S.days[k])):null}
@@ -471,13 +502,15 @@ addEventListener('hashchange',go);
 function render(force){if(view==='uebersicht')rDash();else if(view==='kalender')rCal();else if(view==='statistik')rStats();else if(force||!$('#v-einstellungen').contains(D.activeElement))rSet()}
 function renderNonSettings(){if(view!=='einstellungen')render()}
 
-function dayRow(k,c,{tab=''}={}){const d=S.days[k]||{},dt=parse(k),h=holAt(k);
- let main='',sub='',right='';
- if(d.a){const mn=dayMin(d);main=`${d.a.s}–${d.a.e} Uhr`;sub=(d.a.b?`${d.a.b} min Pause`:'ohne Pause')+(d.p?` · geplant ${d.p.s}–${d.p.e}`:'');right=`${dur(mn)}<small>${money(c.dayEarn[k]||0)}</small>`}
- else if(d.p){main=`${d.p.s}–${d.p.e} Uhr`;sub=k<c.t?'Ist-Zeit fehlt noch':'geplant'+(d.p.b?` · ${d.p.b} min Pause`:'');right=`${dur(planMin(d))}<small>${k<c.t?'offen':'geplant'}</small>`}
- const tags=(h?`<span class="tag h">${esc(h)}${d.a?' · gearbeitet':''}</span> `:'')+(d.a?'':d.p&&k<c.t?'<span class="tag o">offen</span> ':'');
- const note=(d.a&&d.a.n)||(d.p&&d.p.n);
- return`<button class="li" data-day="${k}"${tab?` data-tab="${tab}"`:''}><span class="d"><b>${dt.getDate()}</b><small>${WD[dt.getDay()]}</small></span><span class="m"><b>${main}</b><span>${tags}${esc(sub)}${note?' · '+esc(note):''}</span></span><span class="r num">${right}</span></button>`}
+function dayRow(k,c,{tab=''}={}){const d=S.days[k]||{},dt=parse(k),h=holAt(k),open=!d.a&&d.p&&k<c.t;
+ const st2=d.a?'a':open?'o':'p',x=d.a||d.p||{},chips=[];
+ if(h)chips.push(`<span class="ec h">${ICO.star}${esc(h)}${d.a?' · gearbeitet':''}</span>`);
+ if(open)chips.push('<span class="ec o">Ist-Zeit fehlt</span>');else if(!d.a)chips.push('<span class="ec p">geplant</span>');
+ if(x.b)chips.push(`<span class="ec">${ICO.pause}${x.b} min</span>`);
+ if(d.a&&d.p&&(d.p.s!==d.a.s||d.p.e!==d.a.e))chips.push(`<span class="ec">Plan ${d.p.s}–${d.p.e}</span>`);
+ const note=(d.a&&d.a.n)||(d.p&&d.p.n);if(note)chips.push(`<span class="ec n">${ICO.note}${esc(note)}</span>`);
+ const right=d.a?`<b>${dur(dayMin(d))}</b>${st().model==='fixed'?'':`<small>${money(c.dayEarn[k]||0)}</small>`}`:`<b>${dur(planMin(d))}</b><small>${open?'offen':'geplant'}</small>`;
+ return`<button class="er ${st2}" data-day="${k}"${tab?` data-tab="${tab}"`:''}><span class="d"><b>${dt.getDate()}</b><small>${WD[dt.getDay()]}</small></span><span class="m"><span class="t num">${x.s} – ${x.e}<small>Uhr</small></span>${chips.length?`<span class="ch">${chips.join('')}</span>`:''}</span><span class="r num">${right}</span></button>`}
 
 function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mon(c,c.cm),pm=addMonths(c.cm,-1),p=mon(c,pm);
  const d0=new Date(),hello=d0.getHours()<11?'Guten Morgen':d0.getHours()<18?'Hallo':'Guten Abend';
@@ -543,21 +576,21 @@ D.addEventListener('toggle',e=>{if(e.target.id==='mjMore')mjOpen=e.target.open},
 function rCal(){const c=compute(),t=c.t,f=parse(cm+'-01'),lead=(f.getDay()+6)%7,start=addDays(cm+'-01',-lead),m=mon(c,cm),j=minijob(c,cm);
  let cells='';for(let i=0;i<42;i++){const k=addDays(start,i);if(i>=35&&mKey(k)!==cm&&i%7===0)break;const d=S.days[k]||{},dt=parse(k),h=holAt(k),fe=ferAt(k),out=mKey(k)!==cm,we=dt.getDay()%6===0;
   let v='';if(d.a)v=`<span class="v a num">${durS(dayMin(d))}</span>`;else if(d.p)v=k<t?`<span class="v o">offen</span>`:`<span class="v p num">${d.p.s.slice(0,2).replace(/^0/,'')}–${d.p.e.slice(0,2).replace(/^0/,'')}</span>`;
-  cells+=`<button class="cd${out?' out':''}${we?' we':''}${k===t?' td':''}${h?' hol':''}${fe?' fer':''}" data-day="${k}" aria-label="${longDate(k)}${h?', '+esc(h):''}${fe?', '+esc(fe):''}${d.a?', gearbeitet '+dur(dayMin(d)):d.p?', geplant':''}"><span class="n"><span>${dt.getDate()}</span>${h?'<i class="dot"></i>':''}${!out&&isLocked(k)&&dt.getDate()===1?'<span class="lk">🔒</span>':''}</span>${h?`<span class="hn">${esc(h)}</span>`:''}${v}</button>`}
+  cells+=`<button class="cd${out?' out':''}${we?' we':''}${k===t?' td':''}${h?' hol':''}${fe?' fer':''}" data-day="${k}" aria-label="${longDate(k)}${h?', '+esc(h):''}${fe?', '+esc(fe):''}${d.a?', gearbeitet '+dur(dayMin(d)):d.p?', geplant':''}"><span class="n"><span>${dt.getDate()}</span>${h?'<i class="dot"></i>':''}</span>${h?`<span class="hn">${esc(h)}</span>`:''}${v}</button>`}
  const ks=Object.keys(S.days).filter(k=>mKey(k)===cm).sort();
  const hols=Object.entries(holidays(+cm.slice(0,4))).filter(([k])=>mKey(k)===cm&&!S.days[k]);
  $('#v-kalender').innerHTML=`
- <div class="calhead"><h1>${mName(cm)}</h1><button class="iconbtn" id="mPrev" aria-label="Vorheriger Monat"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="btn sm" id="mNow" style="min-height:44px">Heute</button><button class="iconbtn" id="mNext" aria-label="Nächster Monat"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
+ <div class="calhead"><h1>${mName(cm)}${isLocked(cm)?' <span class="tag" style="vertical-align:middle;font-size:13px">🔒</span>':''}</h1><button class="iconbtn" id="mPrev" aria-label="Vorheriger Monat"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="btn sm" id="mNow" style="min-height:44px">Heute</button><button class="iconbtn" id="mNext" aria-label="Nächster Monat"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
  <div class="calwrap"><div>
   <div class="cal" id="calGrid">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
   <div class="legend"><span><i style="background:var(--ink)"></i>Gearbeitet (Std.)</span><span><i style="background:var(--yel)"></i>Geplant</span><span><i style="border:1.5px solid var(--open)"></i>Ist-Zeit fehlt</span><span><i style="background:var(--holsoft);border:1px solid var(--hol)"></i>Feiertag</span>${showFer()?'<span><i style="box-shadow:inset 0 4px 0 var(--fer);border:1px solid var(--line)"></i>Schulferien</span>':''}</div>
  </div>
  <div class="grid" style="align-content:start">
-  ${monthCard(cm,c)}
   <div class="grid g2"><div class="card tile"><div class="l">Gearbeitet</div><div class="v num">${hrs(m.min)}</div><div class="s">${m.worked} ${m.worked===1?'Tag':'Tage'}</div></div><div class="card tile"><div class="l">Verdient</div><div class="v num">${money(m.earn)}</div><div class="s num">${st().minijob?pct(j.p)+' der Grenze':''}</div></div>
   <div class="card tile"><div class="l">Noch geplant</div><div class="v num">${hrs(m.plannedLeft)}</div><div class="s">${m.planDays} ${m.planDays===1?'Tag':'Tage'}</div></div><div class="card tile"><div class="l">Überstunden</div><div class="v num">${dur(m.ot)}</div><div class="s">${st().otMode==='target'&&+st().target>0?'vs. Monats-Soll':'vs. Planung'}</div></div></div>
   <div class="card"><h2>Einträge im ${MON[+cm.slice(5)-1]}</h2><div class="list">${ks.length?ks.map(k=>dayRow(k,c)).join(''):'<div class="empty">Keine Einträge in diesem Monat.</div>'}</div>
   ${hols.length?`<h2 style="margin:16px 0 8px;font-size:16px">Feiertage</h2><div class="list">${hols.map(([k,n])=>`<button class="li" data-day="${k}"><span class="d"><b>${parse(k).getDate()}</b><small>${WD[parse(k).getDay()]}</small></span><span class="m"><b>${esc(n)}</b><span>Feiertag</span></span></button>`).join('')}</div>`:''}${ferList(cm)}</div>
+  ${monthCard(cm,c)}
  </div></div>`;
  bindMonth(cm);
  $('#mPrev').onclick=()=>{cm=addMonths(cm,-1);rCal()};$('#mNext').onclick=()=>{cm=addMonths(cm,1);rCal()};$('#mNow').onclick=()=>{cm=mKey(today());rCal()};
@@ -651,6 +684,12 @@ function rSet(){const s=st(),y=new Date().getFullYear(),R=s.rates&&s.rates.lengt
   <button class="btn sm" id="rAdd" style="align-self:flex-start">+ Lohnänderung</button>`}
   <label class="fl">Währung<select id="sCur">${[['EUR','Euro (€)'],['CHF','Schweizer Franken'],['USD','US-Dollar'],['GBP','Pfund']].map(([v,n])=>`<option value="${v}"${s.currency===v?' selected':''}>${n}</option>`).join('')}</select></label>
  </div>
+ <div class="card"><h2>Persönliche Arbeitszeiten</h2>
+  <div class="fs" style="margin:0"><label class="fl">Standard-Beginn<input type="time" id="sDs" value="${esc(s.defStart)}"></label><label class="fl">Standard-Ende<input type="time" id="sDe" value="${esc(s.defEnd)}"></label><label class="fl">Standard-Pause (min)<input type="number" min="0" id="sDp" inputmode="numeric" value="${esc(s.defPause||0)}"></label><label class="fl">Startdatum der Erfassung<input type="date" id="sStart" value="${esc(s.startDate)}"></label></div>
+  <p class="hint">Die Standardzeiten werden beim Planen vorausgefüllt. Einträge vor dem Startdatum fließen nicht in die Summen ein.</p>
+  <label class="fl">Überstunden berechnen<select id="sOt"><option value="plan"${s.otMode!=='target'?' selected':''}>Ist-Zeit minus geplante Zeit (pro Tag)</option><option value="target"${s.otMode==='target'?' selected':''}>Ist-Zeit minus Monats-Soll</option></select></label>
+  ${s.otMode==='target'?`<label class="fl">Monats-Soll (Stunden)<input id="sTarget" inputmode="decimal" value="${esc(dec(s.target||0,1))}"></label>`:''}
+ </div>
  <div class="card"><h2>Minijob</h2>
   <label class="row" style="font-weight:600"><input type="checkbox" id="sMj" style="width:22px;min-height:22px" ${s.minijob?'checked':''}> Minijob-Verdienstgrenze anzeigen</label>
   <label class="fl">Gesetzlicher Mindestlohn ${y}<input id="sMilo" inputmode="decimal" value="${esc(dec(ov??lg??0))}"></label>
@@ -670,12 +709,6 @@ function rSet(){const s=st(),y=new Date().getFullYear(),R=s.rates&&s.rates.lengt
   <p class="hint">Feiertage werden für jedes Jahr automatisch berechnet und zählen nicht als Arbeitszeit.</p>
   <label class="row" style="font-weight:600"><input type="checkbox" id="sFer" style="width:22px;min-height:22px" ${s.ferien!==false?'checked':''}> Schulferien im Kalender anzeigen</label>
   <p class="hint">${s.state?`Ferientermine für ${esc((STATES.find(x=>x[0]===s.state)||['',''])[1])} sind bis ${FER[s.state]?fmtD(FER[s.state][FER[s.state].length-1][1]).slice(-4):'–'} hinterlegt; für die letzten Jahre oft nur die Sommerferien, weil die übrigen noch nicht festgelegt sind.`:'Wähle dein Bundesland, damit Schulferien angezeigt werden.'} Quelle: OpenHolidays API (openholidaysapi.org), Lizenz ODbL.</p>
- </div>
- <div class="card"><h2>Persönliche Arbeitszeiten</h2>
-  <div class="fs" style="margin:0"><label class="fl">Standard-Beginn<input type="time" id="sDs" value="${esc(s.defStart)}"></label><label class="fl">Standard-Ende<input type="time" id="sDe" value="${esc(s.defEnd)}"></label><label class="fl">Standard-Pause (min)<input type="number" min="0" id="sDp" inputmode="numeric" value="${esc(s.defPause||0)}"></label><label class="fl">Startdatum der Erfassung<input type="date" id="sStart" value="${esc(s.startDate)}"></label></div>
-  <p class="hint">Die Standardzeiten werden beim Planen vorausgefüllt. Einträge vor dem Startdatum fließen nicht in die Summen ein.</p>
-  <label class="fl">Überstunden berechnen<select id="sOt"><option value="plan"${s.otMode!=='target'?' selected':''}>Ist-Zeit minus geplante Zeit (pro Tag)</option><option value="target"${s.otMode==='target'?' selected':''}>Ist-Zeit minus Monats-Soll</option></select></label>
-  ${s.otMode==='target'?`<label class="fl">Monats-Soll (Stunden)<input id="sTarget" inputmode="decimal" value="${esc(dec(s.target||0,1))}"></label>`:''}
  </div>
  <div class="card"><h2>Änderungsverlauf</h2>${logList()}</div>
  <div class="card"><h2>Daten</h2>
@@ -762,17 +795,25 @@ function ferList(mk){if(!showFer())return'';const a=mk+'-01',b=mk+'-31',L=FER[st
  return`<h2 style="margin:16px 0 8px;font-size:16px">Schulferien</h2><div class="list">${L.map(([x,y,n])=>`<div class="li" style="min-height:48px"><span class="m"><b>${esc(n)}</b><span>${x===y?f(x)+parse(x).getFullYear():f(x)+' – '+f(y)+parse(y).getFullYear()}</span></span></div>`).join('')}</div>`}
 
 /* ---------- Monatsabschluss, Abrechnung, Stundenzettel ---------- */
-function monthCard(mk,c){const m=mon(c,mk),pay=(st().pay||{})[mk],LK=isLocked(mk),has=pay!=null&&pay!=='';const diff=has?(+pay)-m.earn:0;
- const dcls=!has?'':Math.abs(diff)<0.005?'color:var(--good)':'color:var(--bad)';
- return`<div class="card"><div class="row sp" style="margin-bottom:10px"><h2 style="margin:0">Monatsabschluss</h2>${LK?'<span class="tag">🔒 abgeschlossen</span>':''}</div>
- <label class="fl">Betrag laut Lohnabrechnung (brutto)<input id="payIn" inputmode="decimal" placeholder="z. B. 451,25" value="${has?esc(dec(pay)):''}"></label>
- ${has?`<div class="diff num"><div>App<b>${money(m.earn)}</b></div><div>Abrechnung<b>${money(+pay)}</b></div><div>Differenz<b style="${dcls}">${Math.abs(diff)<0.005?'✓ stimmt':(diff>0?'+':'−')+money(Math.abs(diff))}</b></div></div>
- ${Math.abs(diff)>=0.005?`<p class="hint" style="margin-top:8px">${diff<0?'Laut App hättest du mehr verdient. Prüfe Stunden und Stundenlohn oder frag bei deinem Arbeitgeber nach.':'Laut Abrechnung hast du mehr bekommen als die App berechnet, z. B. durch Zuschläge oder bezahlte Urlaubs- oder Krankheitstage.'}</p>`:''}`:''}
- <div class="row" style="margin-top:12px"><button class="btn" id="pdfBtn">Stundenzettel (PDF)</button><button class="btn ${LK?'':'pri'}" id="lockBtn">${LK?'Monat entsperren':'🔒 Monat abschließen'}</button></div></div>`}
+const ICO={lock:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>',open:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 7.7-1.5"/></svg>',doc:'<svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',dl:'<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',warn:'<svg class="i" viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>',
+ pause:'<svg class="i" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/></svg>',star:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>',note:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
+function monthCard(mk,c){const m=mon(c,mk),s=st(),pay=(s.pay||{})[mk],LK=isLocked(mk),has=pay!=null&&pay!=='',cur=mKey(today());const diff=has?(+pay)-m.earn:0,ok=has&&Math.abs(diff)<0.005;
+ const nx=addMonths(mk,1),man=(s.locked||{})[mk];
+ const status=LK?(man?'Abgeschlossen am '+fmtTS(man).slice(0,10):'Automatisch abgeschlossen'):mk<cur?'Zum Bearbeiten entsperrt':mk===cur?`Offen · schließt am 1. ${MON[+nx.slice(5)-1]} automatisch`:'Offen';
+ return`<div class="card mc${LK?' lk':''}">
+ <div class="hd"><span class="ic">${LK?ICO.lock:ICO.open}</span><div class="x"><b>Monatsabschluss</b><span>${status}</span></div><button class="btn sm" id="lockBtn">${LK?'Entsperren':'Abschließen'}</button></div>
+ <div class="sec"><h3>Stundenzettel</h3>
+  <div class="doc"><span class="ic">${ICO.doc}</span><div class="x"><b>${mName(mk)}</b><span class="num">${m.worked} ${m.worked===1?'Tag':'Tage'} · ${hrs(m.min)}${s.model==='fixed'?'':' · '+money(m.earn)}</span></div><button class="btn sm pri" id="pdfBtn">${ICO.dl} PDF</button></div>
+ </div>
+ <div class="sec"><h3>Lohnabrechnung prüfen</h3>
+  <label class="fl eur">Ausgezahlter Betrag laut Abrechnung (brutto)<input id="payIn" inputmode="decimal" placeholder="z. B. 451,25" value="${has?esc(dec(pay)):''}"></label>
+  ${has?`<dl class="cmp num"><dt>Laut App</dt><dd>${money(m.earn)}</dd><dt>Laut Abrechnung</dt><dd>${money(+pay)}</dd></dl>
+  <div class="res ${ok?'ok':'bad'}">${ok?ICO.check:ICO.warn}<div>${ok?'Stimmt überein':`Differenz ${(diff>0?'+':'−')+money(Math.abs(diff))}`}${ok?'':`<small>${diff<0?'Laut App hättest du mehr verdient. Prüfe Stunden und Stundenlohn oder frag bei deinem Arbeitgeber nach.':'Du hast mehr bekommen als berechnet, z. B. durch Zuschläge oder bezahlte Urlaubs- oder Krankheitstage.'}</small>`}</div></div>`:'<p class="hint" style="margin:0">Trag den Betrag ein, sobald du die Abrechnung hast. Die App vergleicht ihn mit ihrer Rechnung.</p>'}
+ </div></div>`}
 function bindMonth(mk){const pi=$('#payIn');if(pi)pi.addEventListener('change',()=>{const v=pnum(pi.value),s=st();s.pay={...(s.pay||{})};if(pi.value.trim()===''){delete s.pay[mk];logAdd(mk,'Abrechnungsbetrag entfernt')}else if(isFinite(v)&&v>=0){s.pay[mk]=Math.round(v*100)/100;logAdd(mk,'Abrechnungsbetrag eingetragen: '+money(v))}else{toast('Bitte gültigen Betrag eingeben');return}saveSettings();rCal()});
  const pb=$('#pdfBtn');if(pb)pb.onclick=()=>pdfMonth(mk);
- const lb=$('#lockBtn');if(lb)lb.onclick=async()=>{if(isLocked(mk)){if(await unlockMonth(mk))rCal()}else if(await ask(mName(mk)+' abschließen?','Danach kannst du die Einträge dieses Monats nicht mehr versehentlich ändern. Entsperren geht jederzeit.','Abschließen')){const s=st();s.locked={...(s.locked||{}),[mk]:Date.now()};logAdd(mk,'Monat abgeschlossen');saveSettings();rCal();toast(MON[+mk.slice(5)-1]+' abgeschlossen')}}}
-async function unlockMonth(mk){if(!await ask(mName(mk)+' entsperren?','Die Einträge dieses Monats können dann wieder geändert werden.','Entsperren'))return false;const s=st();s.locked={...(s.locked||{})};delete s.locked[mk];logAdd(mk,'Monat entsperrt');saveSettings();render();return true}
+ const lb=$('#lockBtn');if(lb)lb.onclick=async()=>{if(isLocked(mk)){if(await unlockMonth(mk))rCal()}else if(await ask(mName(mk)+' abschließen?','Danach kannst du die Einträge dieses Monats nicht mehr versehentlich ändern. Entsperren geht jederzeit.','Abschließen')){const s=st();s.locked={...(s.locked||{}),[mk]:Date.now()};s.unlocked={...(s.unlocked||{})};delete s.unlocked[mk];logAdd(mk,'Monat abgeschlossen');saveSettings();rCal();toast(MON[+mk.slice(5)-1]+' abgeschlossen')}}}
+async function unlockMonth(mk){if(!await ask(mName(mk)+' entsperren?','Die Einträge dieses Monats können dann wieder geändert werden.','Entsperren'))return false;const s=st();s.locked={...(s.locked||{})};delete s.locked[mk];if(mk<mKey(today()))s.unlocked={...(s.unlocked||{}),[mk]:Date.now()};logAdd(mk,'Monat entsperrt');saveSettings();render();return true}
 async function loadLib(src,ok){if(ok())return;await new Promise((res,rej)=>{const sc=D.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;D.head.appendChild(sc)});if(!ok())throw new Error('lib')}
 const pdfTxt=v=>String(v).replace(/[\u202f\u00a0]/g,' ').replace(/✓/g,'');
 async function pdfMonth(mk){toast('Stundenzettel wird erstellt …');
