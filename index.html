@@ -467,7 +467,7 @@ function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mo
     <div class="card tile"><div class="l">Vormonat</div><div class="v num">${hrs(p.min)}</div><div class="s num">${money(p.earn)}</div></div>
     <div class="card tile"><div class="l">Gesamt</div><div class="v num">${hrs(c.totMin)}</div><div class="s num">${money(c.totEarn)}</div></div>
    </div>
-   <div class="card"><div class="row sp" style="margin-bottom:12px"><h2 style="margin:0">Vergleich zum Vormonat</h2><a href="#statistik" class="btn sm">Zur Statistik <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+   <div class="card"><div class="row sp" style="margin-bottom:12px;flex-wrap:nowrap;align-items:flex-start"><h2 style="margin:0;flex:1">Vergleich zum Vormonat</h2><a href="#statistik" class="btn sm" style="flex:none">Zur Statistik <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <div class="cmp">
      <div class="cr"><span class="mut" style="font-weight:600">Stunden</span><div class="bars"><div class="b c" style="width:${m.min/mx*100}%"></div><div class="b" style="width:${p.min/mx*100}%"></div></div>${chg(m.min,p.min)}</div>
      <div class="cr"><span class="mut" style="font-weight:600">Verdienst</span><div class="bars"><div class="b c" style="width:${m.earn/mxe*100}%"></div><div class="b" style="width:${p.earn/mxe*100}%"></div></div>${chg(m.earn,p.earn)}</div>
@@ -685,9 +685,10 @@ function xlsx(){const go2=()=>{try{const X=window.XLSX,wb=X.utils.book_new();X.u
 /* ---------- Tagesdialog ---------- */
 let sk=null,stab='a';
 const canPlan=k=>k>=today()||!!(S.days[k]&&S.days[k].p);
-function openDay(k,tab){sk=k;const d=S.days[k]||{};stab=tab||(d.a?'a':d.p?'p':k<=today()?'a':'p');if(stab==='p'&&!canPlan(k))stab='a';rSheet();$('#ov').hidden=false;setTimeout(()=>{const f=$('#sheet input');f&&matchMedia('(min-width:700px)').matches&&f.focus()},50)}
-function closeSheet(){$('#ov').hidden=true;sk=null}
-function openPick(){sk=null;const t=today(),y=addDays(t,-1),go=k=>openDay(k,k<=today()?'a':undefined);
+let fromPick=false;
+function openDay(k,tab,fp=false){sk=k;fromPick=fp;const d=S.days[k]||{};stab=tab||(d.a?'a':d.p?'p':k<=today()?'a':'p');if(stab==='p'&&!canPlan(k))stab='a';rSheet();$('#ov').hidden=false;setTimeout(()=>{const f=$('#sheet input');f&&matchMedia('(min-width:700px)').matches&&f.focus()},50)}
+function closeSheet(){$('#ov').hidden=true;sk=null;fromPick=false}
+function openPick(){sk=null;const t=today(),y=addDays(t,-1),go=k=>openDay(k,k<=today()?'a':undefined,true);
  $('#sheet').innerHTML=`<div class="grab"></div>
  <div class="sh"><h2 id="shTitle">Zeit eintragen</h2><button class="iconbtn" id="shX" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
  <p class="hint">Für welchen Tag möchtest du etwas eintragen?</p>
@@ -700,7 +701,7 @@ function openPick(){sk=null;const t=today(),y=addDays(t,-1),go=k=>openDay(k,k<=t
 function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),c=compute(),s=st(),T=stab==='a';
  const f=T?(d.a||(d.p?{s:'',e:'',b:d.p.b||0}:{s:'',e:'',b:0})):(d.p||{s:s.defStart,e:s.defEnd,b:s.defPause||0,n:''});
  $('#sheet').innerHTML=`<div class="grab"></div>
- <div class="sh"><div><h2 id="shTitle">${midDate(k)}</h2><div class="row" style="margin-top:6px;gap:6px">${h?`<span class="tag h">Feiertag: ${esc(h)}</span>`:''}${d.a?'<span class="tag a">erfasst</span>':d.p?(k<today()?'<span class="tag o">Ist-Zeit fehlt</span>':'<span class="tag p">geplant</span>'):''}</div></div><button class="iconbtn" id="shX" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+ <div class="sh">${fromPick?'<button class="iconbtn" id="shBack" aria-label="Zurück zur Tagesauswahl"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>':''}<div style="flex:1"><h2 id="shTitle">${midDate(k)}</h2><div class="row" style="margin-top:6px;gap:6px">${h?`<span class="tag h">Feiertag: ${esc(h)}</span>`:''}${d.a?'<span class="tag a">erfasst</span>':d.p?(k<today()?'<span class="tag o">Ist-Zeit fehlt</span>':'<span class="tag p">geplant</span>'):''}</div></div><button class="iconbtn" id="shX" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
  <div class="summary"><div><span class="mut">Geplant</span><b class="num">${d.p?`${d.p.s}–${d.p.e}`:'–'}</b><span class="mut num">${d.p?dur(planMin(d)):''}</span></div><div><span class="mut">Tatsächlich</span><b class="num">${d.a?`${d.a.s}–${d.a.e}`:'–'}</b><span class="mut num">${d.a?dur(dayMin(d))+' · '+money(c.dayEarn[k]||0):''}</span></div></div>
  <div class="seg" style="margin-top:14px" role="group" aria-label="Art"><button data-st="p" aria-pressed="${!T}"${canPlan(k)?'':' disabled title="Vergangene Tage können nicht geplant werden"'}>Geplant</button><button data-st="a" aria-pressed="${T}">Tatsächlich</button></div>${canPlan(k)?'':'<p class="hint" style="margin-top:6px">Für vergangene Tage kannst du nur die tatsächliche Zeit eintragen.</p>'}
  <form id="dayForm" novalidate>
@@ -723,7 +724,7 @@ function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),c=compute(),s=st(),T=sta
   $('#fRes').innerHTML=`<span><span class="mut" style="font-weight:600">${T?'Tatsächlich gearbeitet':'Geplante Arbeitszeit'}</span><br><b class="num">${dur(Math.max(0,mn))}</b>${ov?' <span class="mut">(über Mitternacht)</span>':''}</span>${fixed?'':`<span style="text-align:right"><span class="mut" style="font-weight:600">${T?'Verdienst':'Voraussichtlich'}</span><br><b class="num">${money(Math.max(0,mn)/60*rateAt(k))}</b></span>`}`};
  upd();
  $('#dayForm').addEventListener('input',upd);
- $('#shX').onclick=closeSheet;
+ $('#shX').onclick=closeSheet;const bk=$('#shBack');if(bk)bk.onclick=openPick;
  $$('[data-st]').forEach(b=>b.onclick=()=>{stab=b.dataset.st;rSheet()});
  $$('[data-now]').forEach(b=>b.onclick=()=>{const n=new Date();$('#'+b.dataset.now).value=pad(n.getHours())+':'+pad(n.getMinutes());upd()});
  $$('[data-pause]').forEach(b=>b.onclick=()=>{$('#fB').value=b.dataset.pause;upd()});
