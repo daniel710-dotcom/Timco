@@ -246,6 +246,31 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box
 .inrow{display:flex;gap:6px}
 .inrow input{flex:1}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
+.cfil{display:flex;gap:6px;overflow-x:auto;margin:-4px 0 12px;padding:2px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cfil::-webkit-scrollbar{display:none}
+.cfil button{flex:none;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:700;font-size:14px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.cfil button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cfil button small{font-size:12px;font-weight:800;opacity:.6}
+.cfil button[disabled]{opacity:.4}
+.cd.dim{opacity:.22}
+.conf{border:1.5px solid var(--open);background:var(--opensoft);margin-bottom:14px}
+.conf h2{color:var(--open);display:flex;gap:8px;align-items:center}
+.conf .opts{display:grid;gap:8px;margin-top:10px}
+.conf .opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:inherit;color:var(--ink);min-height:56px}
+.conf .opt small{font-size:13px;color:var(--mut);font-weight:700}.conf .opt b{font-size:15.5px}
+.devs{list-style:none;margin:0;padding:0}
+.devs li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.devs li:last-child{border-bottom:0}
+.devs .dot{width:10px;height:10px;border-radius:99px;flex:none;background:var(--mut)}
+.devs .dot.g{background:var(--good)}.devs .dot.w{background:var(--open)}
+.devs .x{flex:1;min-width:0}.devs .x b{display:block}.devs .x span{font-size:13.5px;color:var(--mut);font-weight:600}
+.arch{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.arch summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+.arch summary::-webkit-details-marker{display:none}
+.arch summary .x{flex:1;min-width:0}.arch summary b{display:block;font-size:16px}.arch summary span{font-size:13.5px;color:var(--mut);font-weight:600}
+.arch summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 4px}
+.arch[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.arch table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}.arch th{text-align:left;color:var(--mut);font-weight:700;font-size:12.5px;padding:4px 0}.arch td{padding:6px 0;border-top:1px solid var(--line)}.arch td+td,.arch th+th{text-align:right}
 .chip{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .result{margin-top:14px;background:var(--soft);border-radius:14px;padding:14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
@@ -374,9 +399,9 @@ const legalMilo=k=>{let v=null;for(const[f,x]of MILO)if(f<=k)v=x;return v};
 /* ---------- Zustand ---------- */
 const LS='arbeitszeit.v1';
 const DEF={model:'hourly',rates:[{from:'2000-01-01',rate:15}],salary:0,currency:'EUR',state:'',milo:{},minijob:true,defStart:'08:00',defEnd:'16:00',defPause:0,otMode:'plan',target:0,startDate:'',employer:'',empSince:'',name:'',mode:'auto',design:'standard',ferien:true,pay:{},locked:{},unlocked:{}};
-let S={settings:{...DEF},days:{},tomb:{},setU:0,log:[]};
+let S={settings:{...DEF},days:{},tomb:{},setU:0,log:[],archive:[],devices:{},conf:[],seenAt:0};
 let ver=0,C=null;
-try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.days){S={settings:{...DEF,...j.settings},days:j.days,tomb:j.tomb||{},setU:+j.setU||0,log:Array.isArray(j.log)?j.log:[]}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.days){S={settings:{...DEF,...j.settings},days:j.days,tomb:j.tomb||{},setU:+j.setU||0,log:Array.isArray(j.log)?j.log:[],archive:Array.isArray(j.archive)?j.archive:[],devices:j.devices||{},conf:Array.isArray(j.conf)?j.conf:[],seenAt:+j.seenAt||0}}}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const st=()=>S.settings;
 let cf;const mkCf=()=>{try{cf=new Intl.NumberFormat('de-DE',{style:'currency',currency:st().currency||'EUR'})}catch(e){cf=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'})}};mkCf();
@@ -445,25 +470,82 @@ function minijob(c,mk){const m=mon(c,mk),lim=limitFor(mk),earned=m.earn,fc=st().
  const y=mk.slice(0,4);let yl=0,ye=0;for(let i=1;i<=12;i++){const k=y+'-'+pad(i);yl+=limitFor(k);ye+=mon(c,k).earn}
  return{lim,earned,left:lim-earned,p:lim?earned/lim*100:0,fc,yl,ye,milo:miloAt(mk+'-01')}}
 
+/* ---------- Dieses Gerät ---------- */
+const DEVK='timco.device';let DEV=null;try{DEV=JSON.parse(localStorage.getItem(DEVK)||'null')}catch(e){}
+function devGuess(){const u=navigator.userAgent||'';if(/iPhone/.test(u))return'iPhone';if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return'iPad';if(/Android/.test(u))return/Mobile/.test(u)?'Android-Handy':'Android-Tablet';if(/Macintosh/.test(u))return'Mac';if(/Windows/.test(u))return'Windows-PC';if(/Linux/.test(u))return'Linux-PC';return'Gerät'}
+if(!DEV||!DEV.id){DEV={id:Math.random().toString(36).slice(2,10),name:devGuess()};try{localStorage.setItem(DEVK,JSON.stringify(DEV))}catch(e){}}
+const devName=id=>id===DEV.id?DEV.name:((S.devices||{})[id]&&!S.devices[id].del?S.devices[id].n:'anderes Gerät');
+function relT(t){if(!t)return'nie';const m=Math.round((Date.now()-t)/60000);if(m<2)return'gerade eben';if(m<60)return'vor '+m+' Min.';const h=Math.round(m/60);if(h<24)return'vor '+h+' Std.';const d=Math.round(h/24);if(d<31)return'vor '+d+(d===1?' Tag':' Tagen');return'am '+fmtTS(t).slice(0,10)}
+function devTouch(force){const me=(S.devices||(S.devices={}))[DEV.id];if(force||!me||me.del||me.n!==DEV.name||Date.now()-(+me.t||0)>10*60000){S.devices[DEV.id]={n:DEV.name,t:Date.now()};return true}return false}
+
+/* ---------- Sync-Konflikte ---------- */
+const dayVal=d=>d&&(d.p||d.a)?{...(d.p?{p:{...d.p}}:{}),...(d.a?{a:{...d.a}}:{})}:null;
+const sameVal=(x,y)=>JSON.stringify(dayVal(x))===JSON.stringify(dayVal(y));
+function addConf(k,mine,theirs,dv){S.conf=(S.conf||[]).filter(c=>c.k!==k);S.conf.push({k,mine:dayVal(mine),theirs:dayVal(theirs),dv:dv||'',t:Date.now()})}
+function valTxt(v){if(!v)return'gelöscht / kein Eintrag';const x=[];if(v.a)x.push(`${v.a.s}–${v.a.e} Uhr${v.a.b?`, ${v.a.b} min Pause`:''}`);if(v.p&&!v.a)x.push(`geplant ${v.p.s}–${v.p.e} Uhr`);else if(v.p)x.push(`Plan ${v.p.s}–${v.p.e}`);if((v.a&&v.a.n)||(v.p&&v.p.n))x.push('„'+((v.a&&v.a.n)||v.p.n)+'“');return x.join(' · ')}
+function confCard(){const L=(S.conf||[]).slice().sort((a,b)=>a.k<b.k?-1:1);if(!L.length)return'';const c=L[0];
+ return`<div class="card conf"><h2><span class="lbx" style="background:var(--open)">!</span>Sync-Konflikt${L.length>1?` (1 von ${L.length})`:''}</h2>
+ <p class="hint" style="margin:6px 0 0">Am <b>${longDate(c.k)}</b> wurde auf zwei Geräten unterschiedlich eingetragen. Welche Zeit stimmt?</p>
+ <div class="opts"><button class="opt" data-conf="${c.k}" data-pick="mine"><small>${esc(DEV.name)} (dieses Gerät)</small><b class="num">${esc(valTxt(c.mine))}</b></button><button class="opt" data-conf="${c.k}" data-pick="theirs"><small>${esc(devName(c.dv))}</small><b class="num">${esc(valTxt(c.theirs))}</b></button></div></div>`}
+function resolveConf(k,pick){const c=(S.conf||[]).find(x=>x.k===k);if(!c)return;const v=c[pick];
+ if(v)S.days[k]={...JSON.parse(JSON.stringify(v))};else delete S.days[k];touch(k);
+ S.conf=S.conf.filter(x=>x.k!==k);logAdd(k,'Sync-Konflikt gelöst: '+valTxt(v));queue(docId(k));changed();toast('Konflikt gelöst')}
+D.addEventListener('click',e=>{const b=e.target.closest('[data-conf]');if(b)resolveConf(b.dataset.conf,b.dataset.pick)});
+
+/* ---------- Job-Archiv ---------- */
+function archiveJob(){const c=compute(),s=st(),ks=Object.keys(S.days).filter(k=>S.days[k].a).sort();if(!ks.length)return null;
+ const rows=ks.map(k=>{const a=S.days[k].a;return[k,a.s,a.e,+a.b||0,Math.round((c.dayEarn[k]||0)*100)/100,a.n||'']});
+ const months=Object.keys(c.M).filter(mk=>c.M[mk].worked).sort().map(mk=>[mk,c.M[mk].min,Math.round(c.M[mk].earn*100)/100,c.M[mk].worked]);
+ const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),emp:s.employer||'',since:s.empSince||'',from:ks[0],to:ks[ks.length-1],min:months.reduce((x,m)=>x+m[1],0),earn:Math.round(months.reduce((x,m)=>x+m[2],0)*100)/100,n:ks.length,model:s.model,months,rows};
+ S.archive=[...(S.archive||[]),it];queue('j_'+it.id);return it}
+const archLive=()=>(S.archive||[]).filter(a=>!a.del).sort((a,b)=>b.t-a.t);
+const mmY=k=>k.slice(5,7)+'/'+k.slice(0,4);
+function archList(){const L=archLive();if(!L.length)return'<p class="hint">Noch keine archivierten Jobs. Beim Start eines neuen Jobs (Einstellungen → Daten → „Neuen Job beginnen“) wird der bisherige hier gespeichert.</p>';
+ return L.map(a=>`<details class="arch"><summary><div class="x"><b>${esc(a.emp||'Job ohne Namen')}</b><span class="num">${mmY(a.from)} – ${mmY(a.to)} · ${hrs(a.min)} · ${money(a.earn)}</span></div></summary>
+ <table class="num"><tr><th>Monat</th><th>Tage</th><th>Stunden</th><th>Verdienst</th></tr>${a.months.slice().reverse().map(([mk,mn,e,w])=>`<tr><td>${mName(mk)}</td><td>${w}</td><td>${hrs(mn)}</td><td>${money(e)}</td></tr>`).join('')}
+ <tr><td><b>Gesamt</b></td><td><b>${a.n}</b></td><td><b>${hrs(a.min)}</b></td><td><b>${money(a.earn)}</b></td></tr></table>
+ <div class="row" style="margin-top:12px"><button class="btn sm" data-archcsv="${a.id}">Als CSV speichern</button><button class="btn sm dan" data-archdel="${a.id}">Endgültig löschen</button></div></details>`).join('')}
+function archCsv(id){const a=archLive().find(x=>x.id===id);if(!a)return;const q=v=>{v=String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const L=[['Datum','Beginn','Ende','Pause (min)','Stunden','Verdienst (€)','Notiz'].join(';'),...a.rows.map(([k,s1,e1,b,earn,n])=>{const mn=span(s1,e1,b);return[fmtD(k),s1,e1,b,String(Math.round(mn/60*100)/100).replace('.',','),String(earn.toFixed(2)).replace('.',','),q(n)].join(';')})];
+ saveFile(`Timco-Archiv-${(a.emp||'Job').replace(/[^\wäöüÄÖÜß-]+/g,'_')}.csv`,'\ufeff'+L.join('\r\n'),'text/csv')}
+async function archDel(id){const a=archLive().find(x=>x.id===id);if(!a)return;if(!await ask('Archiv löschen?',`„${a.emp||'Job ohne Namen'}“ wird endgültig gelöscht – auch auf deinen anderen Geräten.`,'Endgültig löschen',true))return;
+ S.archive=S.archive.map(x=>x.id===id?{id,del:Date.now(),t:x.t}:x);queue('j_'+id);logAdd('','Job-Archiv gelöscht: '+(a.emp||'Job ohne Namen'));changed();rSet()}
+D.addEventListener('click',e=>{const c=e.target.closest('[data-archcsv]'),d=e.target.closest('[data-archdel]');if(c)archCsv(c.dataset.archcsv);if(d)archDel(d.dataset.archdel)});
+
+/* ---------- Geräteliste ---------- */
+function devList(){const L=Object.entries(S.devices||{}).filter(([,v])=>v&&!v.del);if(!L.find(([id])=>id===DEV.id))L.push([DEV.id,{n:DEV.name,t:Date.now()}]);
+ L.sort((a,b)=>a[0]===DEV.id?-1:b[0]===DEV.id?1:(+b[1].t||0)-(+a[1].t||0));
+ return`<ul class="devs">${L.map(([id,v])=>{const age=Date.now()-(+v.t||0),me=id===DEV.id,cl=me||age<36e5?'g':age<7*864e5?'':'w';
+ return`<li><i class="dot ${cl}"></i><div class="x"><b>${esc(me?DEV.name:v.n||'Gerät')}${me?' <span style="font-weight:700">· dieses Gerät</span>':''}</b><span>${me?'aktiv':'Zuletzt abgeglichen '+relT(+v.t)}${!me&&age>7*864e5?' – gleicht sich nicht mehr ab?':''}</span></div>${me?'':`<button class="btn sm ghost" data-devdel="${esc(id)}">Entfernen</button>`}</li>`}).join('')}</ul>
+ <label class="fl">Name dieses Geräts<input id="devName" maxlength="30" value="${esc(DEV.name)}"></label>`}
+function devRename(n){n=n.trim().slice(0,30)||devGuess();DEV.name=n;try{localStorage.setItem(DEVK,JSON.stringify(DEV))}catch(e){}devTouch(true);queue('v_'+DEV.id);saveLocal();ghSoon()}
+async function devDel(id){if(!await ask('Gerät entfernen?',`„${devName(id)}“ wird aus der Liste entfernt. Gleicht es sich wieder ab, erscheint es erneut.`,'Entfernen'))return;S.devices[id]={...(S.devices[id]||{}),del:true,t:Date.now()};queue('v_'+id);saveLocal();ghSoon();rSet()}
+D.addEventListener('click',e=>{const b=e.target.closest('[data-devdel]');if(b)devDel(b.dataset.devdel)});
+
 /* ---------- Cloud-Speicher ---------- */
 let col=null,ready=false,pend=new Map(),chains={},syncState='local';
 const docId=k=>'d'+k;
 function setSync(s){syncState=s;$$('[data-sync]').forEach(paintSync)}
 function paintSync(el){const m={ok:['ok','Synchronisiert'],wait:['','Verbinde …'],off:['warn','Offline – lokal gespeichert'],local:['','Auf diesem Gerät gespeichert'],err:['warn','Sync-Fehler – lokal gespeichert']}[syncState];el.className='pill '+m[0];el.innerHTML='<i></i>'+m[1]}
-function dayBody(k){const d=S.days[k];if(!d||(!d.p&&!d.a))return null;const o={date:k,u:Date.now()};if(d.p)o.p={...d.p};if(d.a)o.a={...d.a};return o}
+function dayBody(k){const d=S.days[k];if(!d||(!d.p&&!d.a))return null;const o={date:k,u:Date.now(),dv:DEV.id};if(d.p)o.p={...d.p};if(d.a)o.a={...d.a};return o}
 async function writeNow(id,tries=0){if(!col)return;const ref=col.doc(id);try{
  if(id==='settings')await ref.set(JSON.parse(JSON.stringify(st())));
  else if(id==='log')await ref.set({items:S.log||[]});
+ else if(id.startsWith('v_')){const v=(S.devices||{})[id.slice(2)];if(v&&!v.del)await ref.set({n:v.n,t:v.t});else await ref.delete()}
+ else if(id.startsWith('j_')){const a=(S.archive||[]).find(x=>x.id===id.slice(2));if(a&&!a.del)await ref.set(JSON.parse(JSON.stringify(a)));else await ref.delete()}
  else{const b=dayBody(id.slice(1));if(b)await ref.set(b);else await ref.delete()}
  if(syncState!=='ok')setSync('ok')}catch(e){
  if((e?.code==='unavailable'||e?.code==='resource_exhausted')&&tries<3){await new Promise(r=>setTimeout(r,600*(tries+1)+Math.random()*400));return writeNow(id,tries+1)}
  if(e?.code==='quota_exceeded')toast('Cloud-Speicher voll – Daten bleiben lokal gespeichert');setSync('err')}}
+setInterval(()=>{if(col&&ready&&!D.hidden&&devTouch())queue('v_'+DEV.id)},60000);
 function queue(id){if(!col)return;if(!ready){pend.set(id,1);return}chains[id]=(chains[id]||Promise.resolve()).then(()=>writeNow(id))}
 async function bulk(ids){let i=0;const run=async()=>{while(i<ids.length){const id=ids[i++];await (chains[id]=(chains[id]||Promise.resolve()).then(()=>writeNow(id)))}};await Promise.all([run(),run(),run(),run()])}
-function applyRemote(snap){const days={};let set=null,rlog=null;for(const d of snap.docs){const v=d.data();if(!v)continue;if(d.id==='settings')set=v;else if(d.id==='log'){rlog=Array.isArray(v.items)?v.items:[]}else if(d.id[0]==='d'&&/^\d{4}-\d{2}-\d{2}$/.test(d.id.slice(1))){const o={};if(v.p)o.p={...v.p};if(v.a)o.a={...v.a};if(o.p||o.a)days[d.id.slice(1)]=o}}
+function applyRemote(snap){const days={},devs={},arch=[];let set=null,rlog=null;for(const d of snap.docs){const v=d.data();if(!v)continue;if(d.id==='settings')set=v;else if(d.id==='log'){rlog=Array.isArray(v.items)?v.items:[]}else if(d.id.startsWith('v_')){devs[d.id.slice(2)]={n:String(v.n||'Gerät'),t:+v.t||0}}else if(d.id.startsWith('j_')){if(v&&v.id&&Array.isArray(v.months))arch.push(v)}else if(d.id[0]==='d'&&/^\d{4}-\d{2}-\d{2}$/.test(d.id.slice(1))){const o={};if(v.p)o.p={...v.p};if(v.a)o.a={...v.a};if(v.dv)o.dv=v.dv;if(o.p||o.a)days[d.id.slice(1)]=o}}
+ S.devices=devs;S.archive=arch;
  S.days=days;if(set&&!setDirty){const old=st().state;S.settings={...DEF,...JSON.parse(JSON.stringify(set))};if(old!==st().state)HC={};mkCf();applyTheme()}
  {const merged=mergeLog(S.log,rlog||[]);const need=merged.length>(rlog||[]).length;S.log=merged;if(need&&ready)queue('log')}}
 async function initCloud(){
+ S.seenAt0=+S.seenAt||0;
  if(!window.claude?.use){setSync('local');return}
  setSync('wait');
  let db,u;try{[db,u]=await Promise.all([claude.use('db'),claude.use('user')])}catch(e){}
@@ -476,19 +558,21 @@ async function initCloud(){
   if(!ready){
    if(snap.metadata.fromCache){if(!Object.keys(S.days).length&&!snap.empty){applyRemote(snap);changed(false)}return}
    clearTimeout(timer);ready=true;setSync('ok');
-   if(snap.empty){const ids=['settings','log',...Object.keys(S.days).map(docId)];if(Object.keys(S.days).length||JSON.stringify(st())!==JSON.stringify(DEF))bulk(ids);pend.clear();return}
+   S.seenAt=Date.now();devTouch(true);
+   if(snap.empty){const ids=['settings','log','v_'+DEV.id,...archLive().map(a=>'j_'+a.id),...Object.keys(S.days).map(docId)];if(Object.keys(S.days).length||JSON.stringify(st())!==JSON.stringify(DEF))bulk(ids);pend.clear();return}
    const keep={};for(const id of pend.keys())keep[id]=id==='settings'?{...st()}:(S.days[id.slice(1)]||null);
-   applyRemote(snap);
+   const seen0=+S.seenAt0||0;for(const id of pend.keys()){if(id[0]!=='d'||!/^d\d{4}-/.test(id))continue;const doc=snap.docs.find(x=>x.id===id),rv=doc&&doc.data();if(rv&&seen0&&(+rv.u||0)>seen0&&rv.dv!==DEV.id&&!sameVal(keep[id],rv))addConf(id.slice(1),keep[id],rv,rv.dv)}
+   applyRemote(snap);S.devices[DEV.id]={n:DEV.name,t:Date.now()};pend.set('v_'+DEV.id,1);
    for(const id in keep){if(id==='settings')S.settings=keep[id];else if(keep[id])S.days[id.slice(1)]=keep[id];else delete S.days[id.slice(1)]}
    const ids=[...pend.keys()];pend.clear();bulk(ids);changed(false);return}
   if(snap.metadata.hasPendingWrites)return;
-  applyRemote(snap);changed(false)
+  applyRemote(snap);S.seenAt=Date.now();if(!S.devices[DEV.id])S.devices[DEV.id]={n:DEV.name,t:Date.now()};changed(false)
  },e=>{clearTimeout(timer);setSync(e?.code==='revoked'?'local':'err')});
 }
 
 /* ---------- Änderungen ---------- */
 function changed(persist=true){ver++;C=null;saveLocal();render();if(persist)ghSoon()}
-function touch(k){if(!S.tomb)S.tomb={};if(S.days[k]){S.days[k].u=Date.now();delete S.tomb[k]}else S.tomb[k]=Date.now()}
+function touch(k){if(!S.tomb)S.tomb={};if(S.days[k]){S.days[k].u=Date.now();S.days[k].dv=DEV.id;delete S.tomb[k]}else S.tomb[k]=Date.now()}
 let undoFn=null;
 const LOGMAX=400,logKey=e=>e.t+'|'+e.k+'|'+e.m;
 function mergeLog(a,b){const m=new Map(),lr=+(S.settings&&S.settings.logR)||0;for(const e of[...(a||[]),...(b||[])])if(e&&+e.t>=lr&&e.t&&typeof e.m==='string')m.set(logKey(e),{t:+e.t,k:String(e.k||''),m:e.m.slice(0,200)});return[...m.values()].sort((x,y)=>x.t-y.t).slice(-LOGMAX)}
@@ -537,6 +621,7 @@ function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mo
  $('#v-uebersicht').innerHTML=`
  <div class="brandm"><img src="app-icon.png" alt="">Timco <span>· Time. Money. Control.</span></div>
  <div class="top"><div><h1>${hello}</h1><p class="mut" style="font-weight:600">${longDate(t)}${s.employer?' · '+esc(s.employer):''}</p></div><span data-sync></span></div>
+ ${confCard()}
  <div class="grid dash">
   <div class="grid" style="align-content:start">
    <div class="card hero">${h?`<span class="tag h" style="align-self:flex-start">Feiertag: ${esc(h)}</span>`:''}${hero}</div>
@@ -586,15 +671,21 @@ let mjOpen=false;
 D.addEventListener('toggle',e=>{if(e.target.id==='mjMore')mjOpen=e.target.open},true);
 
 /* Kalender */
-let entOpen=false;
+let entOpen=false,calF='all';
+const CALF=[['all','Alle'],['open','Ist-Zeit fehlt'],['plan','Geplant'],['work','Gearbeitet'],['hol','Feiertagsarbeit'],['note','Mit Notiz']];
+function calMatch(f,k,d,t){if(f==='all')return true;if(!d)return false;switch(f){case'open':return!d.a&&!!d.p&&k<t;case'plan':return!d.a&&!!d.p&&k>=t;case'work':return!!d.a;case'hol':return!!d.a&&!!holAt(k);case'note':return!!((d.a&&d.a.n)||(d.p&&d.p.n))}return true}
 function rCal(){const c=compute(),t=c.t,f=parse(cm+'-01'),lead=(f.getDay()+6)%7,start=addDays(cm+'-01',-lead),m=mon(c,cm),j=minijob(c,cm);
  let cells='';for(let i=0;i<42;i++){const k=addDays(start,i);if(i>=35&&mKey(k)!==cm&&i%7===0)break;const d=S.days[k]||{},dt=parse(k),h=holAt(k),fe=ferAt(k),out=mKey(k)!==cm,we=dt.getDay()%6===0;
   let v='';if(d.a)v=`<span class="v a num">${durS(dayMin(d))}</span>`;else if(d.p)v=k<t?`<span class="v o">offen</span>`:`<span class="v p num">${d.p.s.slice(0,2).replace(/^0/,'')}–${d.p.e.slice(0,2).replace(/^0/,'')}</span>`;
-  cells+=`<button class="cd${out?' out':''}${we?' we':''}${k===t?' td':''}${h?' hol':''}${fe?' fer':''}" data-day="${k}" aria-label="${longDate(k)}${h?', '+esc(h):''}${fe?', '+esc(fe):''}${d.a?', gearbeitet '+dur(dayMin(d)):d.p?', geplant':''}"><span class="n"><span>${dt.getDate()}</span>${h?'<i class="dot"></i>':''}</span>${h?`<span class="hn">${esc(h)}</span>`:''}${v}</button>`}
- const ks=Object.keys(S.days).filter(k=>mKey(k)===cm).sort();
+  const dimC=calF!=='all'&&!out&&!calMatch(calF,k,S.days[k],t);
+  cells+=`<button class="cd${dimC?' dim':''}${out?' out':''}${we?' we':''}${k===t?' td':''}${h?' hol':''}${fe?' fer':''}" data-day="${k}" aria-label="${longDate(k)}${h?', '+esc(h):''}${fe?', '+esc(fe):''}${d.a?', gearbeitet '+dur(dayMin(d)):d.p?', geplant':''}"><span class="n"><span>${dt.getDate()}</span>${h?'<i class="dot"></i>':''}</span>${h?`<span class="hn">${esc(h)}</span>`:''}${v}</button>`}
+ const ksAll=Object.keys(S.days).filter(k=>mKey(k)===cm).sort(),ks=ksAll.filter(k=>calMatch(calF,k,S.days[k],t));
+ const fcount=f=>ksAll.filter(k=>calMatch(f,k,S.days[k],t)).length;
  const hols=Object.entries(holidays(+cm.slice(0,4))).filter(([k])=>mKey(k)===cm&&!S.days[k]);
  $('#v-kalender').innerHTML=`
  <div class="calhead"><h1>${mName(cm)}${isLocked(cm)?`<span class="mclosed"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Monat abgeschlossen</span>`:''}</h1><button class="iconbtn" id="mPrev" aria-label="Vorheriger Monat"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="btn sm" id="mNow" style="min-height:44px">Heute</button><button class="iconbtn" id="mNext" aria-label="Nächster Monat"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
+ ${confCard()}
+ <div class="cfil" role="group" aria-label="Kalender filtern">${CALF.map(([v,n])=>{const cn=v==='all'?0:fcount(v);return`<button data-calf="${v}" aria-pressed="${calF===v}"${v!=='all'&&!cn&&calF!==v?' disabled':''}>${n}${v==='all'?'':` <small>${cn}</small>`}</button>`}).join('')}</div>
  <div class="calwrap"><div>
   <div class="cal" id="calGrid">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
   <div class="legend"><span><i style="background:var(--ink)"></i>Gearbeitet (Std.)</span><span><i style="background:var(--yel)"></i>Geplant</span><span><i style="border:1.5px solid var(--open)"></i>Ist-Zeit fehlt</span><span><i style="background:var(--holsoft);border:1px solid var(--hol)"></i>Feiertag</span>${showFer()?'<span><i style="box-shadow:inset 0 4px 0 var(--fer);border:1px solid var(--line)"></i>Schulferien</span>':''}</div>
@@ -602,13 +693,14 @@ function rCal(){const c=compute(),t=c.t,f=parse(cm+'-01'),lead=(f.getDay()+6)%7,
  <div class="grid" style="align-content:start">
   <div class="grid g2"><div class="card tile"><div class="l">Gearbeitet</div><div class="v num">${hrs(m.min)}</div><div class="s">${m.worked} ${m.worked===1?'Tag':'Tage'}</div></div><div class="card tile"><div class="l">Verdient</div><div class="v num">${money(m.earn)}</div><div class="s num">${st().minijob?pct(j.p)+' der Grenze':''}</div></div>
   <div class="card tile"><div class="l">Noch geplant</div><div class="v num">${hrs(m.plannedLeft)}</div><div class="s">${m.planDays} ${m.planDays===1?'Tag':'Tage'}</div></div><div class="card tile"><div class="l">Überstunden</div><div class="v num">${dur(m.ot)}</div><div class="s">${st().otMode==='target'&&+st().target>0?'vs. Monats-Soll':'vs. Planung'}</div></div></div>
-  <div class="card"><details class="sd" id="entMore"${entOpen?' open':''}><summary><h2 style="margin:0">Einträge im ${MON[+cm.slice(5)-1]}</h2><span class="sv">${ks.length} ${ks.length===1?'Eintrag':'Einträge'}</span></summary><div class="list" style="margin-top:10px">${ks.length?ks.map(k=>dayRow(k,c)).join(''):'<div class="empty">Keine Einträge in diesem Monat.</div>'}</div></details>
+  <div class="card"><details class="sd" id="entMore"${entOpen?' open':''}><summary><h2 style="margin:0">Einträge im ${MON[+cm.slice(5)-1]}</h2><span class="sv">${calF==='all'?`${ks.length} ${ks.length===1?'Eintrag':'Einträge'}`:`${ks.length} von ${ksAll.length}`}</span></summary><div class="list" style="margin-top:10px">${ks.length?ks.map(k=>dayRow(k,c)).join(''):`<div class="empty">${calF==='all'?'Keine Einträge in diesem Monat.':'Keine Tage für diesen Filter.'}</div>`}</div></details>
   ${hols.length?`<h2 style="margin:16px 0 8px;font-size:16px">Feiertage</h2><div class="list">${hols.map(([k,n])=>`<button class="li" data-day="${k}"><span class="d"><b>${parse(k).getDate()}</b><small>${WD[parse(k).getDay()]}</small></span><span class="m"><b>${esc(n)}</b><span>Feiertag</span></span></button>`).join('')}</div>`:''}${ferList(cm)}</div>
   ${monthCard(cm,c)}
  </div></div>`;
  bindMonth(cm);
  {const em=$('#entMore');if(em)em.addEventListener('toggle',()=>{entOpen=em.open})}
- $('#mPrev').onclick=()=>{cm=addMonths(cm,-1);rCal()};$('#mNext').onclick=()=>{cm=addMonths(cm,1);rCal()};$('#mNow').onclick=()=>{cm=mKey(today());rCal()};
+ $('#mPrev').onclick=()=>{cm=addMonths(cm,-1);rCal()};$('#mNext').onclick=()=>{cm=addMonths(cm,1);rCal()};$$('[data-calf]').forEach(b=>b.onclick=()=>{const sx=$('.cfil').scrollLeft;calF=b.dataset.calf;if(calF!=='all')entOpen=true;rCal();const cf=$('.cfil');if(cf)cf.scrollLeft=sx});
+ $('#mNow').onclick=()=>{cm=mKey(today());rCal()};
  const g=$('#calGrid');let sx=null;g.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});g.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70){cm=addMonths(cm,dx<0?1:-1);rCal()}},{passive:true})}
 
 /* Statistik */
@@ -725,23 +817,26 @@ function rSet(){const s=st(),y=new Date().getFullYear(),R=s.rates&&s.rates.lengt
   <label class="row" style="font-weight:600"><input type="checkbox" id="sFer" style="width:22px;min-height:22px" ${s.ferien!==false?'checked':''}> Schulferien im Kalender anzeigen</label>
   <p class="hint">${s.state?`Ferientermine für ${esc((STATES.find(x=>x[0]===s.state)||['',''])[1])} sind bis ${FER[s.state]?fmtD(FER[s.state][FER[s.state].length-1][1]).slice(-4):'–'} hinterlegt; für die letzten Jahre oft nur die Sommerferien, weil die übrigen noch nicht festgelegt sind.`:'Wähle dein Bundesland, damit Schulferien angezeigt werden.'} Quelle: OpenHolidays API (openholidaysapi.org), Lizenz ODbL.</p>
  </div>
+ <div class="card"><h2>Job-Archiv</h2>${archList()}</div>
+ ${STANDALONE?'':`<div class="card"><h2>Geräte</h2><p class="hint" style="margin:0">Alle Geräte, auf denen du Timco mit deinem Claude-Konto nutzt.</p>${devList()}</div>`}
  <div class="card"><h2>Änderungsverlauf</h2>${logList()}</div>
  <div class="card"><h2>Daten</h2>
   <p class="hint">${Object.keys(S.days).length} Tage gespeichert. ${syncState==='ok'?'Deine Daten sind privat in deinem Konto gespeichert und auf allen Geräten verfügbar.':'Daten werden in diesem Browser gespeichert.'}${STANDALONE&&navigator.serviceWorker&&navigator.serviceWorker.controller?' Offline-Modus aktiv: Die App startet auch ohne Internet.':''}</p>
   <div class="row"><button class="btn" id="xCsv">CSV exportieren</button><button class="btn" id="xXlsx">Excel exportieren</button><button class="btn" id="xCopy">CSV kopieren</button></div>
   <div class="row"><button class="btn" id="xJson">Backup speichern</button><button class="btn" id="xImp">Backup laden</button></div>
   <button class="btn dan" id="xDel" style="align-self:flex-start">Alle Arbeitszeiten löschen</button>
-  <div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px"><b>Neu starten</b><p class="hint" style="margin:0">Z. B. bei einem neuen Job: Löscht alle Arbeitszeiten, Einstellungen (Arbeitgeber, Lohn, Abrechnungen, Monatsabschlüsse) und den Änderungsverlauf. Nur Hell/Dunkel und Design bleiben.</p><button class="btn dan" id="xReset" style="align-self:flex-start">Alle Daten löschen</button></div>
+  <div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px"><b>Neuen Job beginnen</b><p class="hint" style="margin:0">Dein bisheriger Job wird mit allen Stunden und Verdiensten im <b>Job-Archiv</b> gespeichert. Danach startet die App leer: Arbeitszeiten, Einstellungen (Arbeitgeber, Lohn, Abrechnungen, Monatsabschlüsse) und Verlauf werden zurückgesetzt. Hell/Dunkel, Design und das Archiv bleiben.</p><button class="btn pri" id="xNewJob" style="align-self:flex-start">Neuen Job beginnen</button><button class="btn dan" id="xReset" style="align-self:flex-start">Alles ohne Archiv löschen</button></div>
  </div>
  ${STANDALONE?`<div class="card"><h2>Geräte-Sync</h2>${gh?`
   <p class="hint">Verbunden über GitHub. Alle Geräte mit demselben Token zeigen dieselben Daten.<br>Letzter Abgleich: ${ghLast?pad(ghLast.getHours())+':'+pad(ghLast.getMinutes())+' Uhr':'–'}${ghErr?` · <b style="color:var(--bad)">${esc(ghErr)}</b>`:''}</p>
-  <div class="row"><button class="btn pri" id="ghNow">Jetzt synchronisieren</button><button class="btn dan" id="ghOff">Trennen</button></div>`:`
+  <div class="row"><button class="btn pri" id="ghNow">Jetzt synchronisieren</button><button class="btn dan" id="ghOff">Trennen</button></div>
+  <b style="margin-top:6px">Verbundene Geräte</b>${devList()}`:`
   <p class="hint">Damit Handy und PC dieselben Daten haben: Erstelle bei GitHub einen Token mit dem Recht „gist“ und füge ihn hier auf jedem Gerät ein. Die Daten liegen dann in einem privaten Gist in deinem GitHub-Konto.</p>
   <a class="btn" href="https://github.com/settings/tokens/new?scopes=gist&description=Timco" target="_blank" rel="noopener" style="align-self:flex-start">1. Token bei GitHub erstellen ↗</a>
   <label class="fl">2. Token einfügen<input type="password" id="ghTok" autocomplete="off" spellcheck="false" placeholder="ghp_…"></label>
   <button class="btn pri" id="ghOn" style="align-self:flex-start">3. Verbinden</button>`}</div>`:''}
  </div>`;
- const sv={'Arbeitgeber':s.employer||'nicht angegeben','Gehalt':s.model==='fixed'?money(s.salary||0)+' / Monat':money(rateAt(today()))+' / Std.','Minijob':s.minijob?'Grenze '+money(limitFor(mKey(today()))):'aus','Darstellung':(DESIGNS.find(x=>x[0]===(s.design||'standard'))||DESIGNS[0])[1]+' · '+({auto:'Automatisch',light:'Hell',dark:'Dunkel'}[s.mode||'auto']),'Änderungsverlauf':(S.log||[]).length+' Einträge','Feiertage & Ferien':(STATES.find(x=>x[0]===(s.state||''))||STATES[0])[1].replace('Nur bundesweite Feiertage','bundesweit'),'Persönliche Arbeitszeiten':`${s.defStart}–${s.defEnd} Uhr`,'Daten':Object.keys(S.days).length+' Tage','Geräte-Sync':gh?(ghErr?'Fehler':'aktiv'):'aus'};
+ const sv={'Arbeitgeber':s.employer||'nicht angegeben','Gehalt':s.model==='fixed'?money(s.salary||0)+' / Monat':money(rateAt(today()))+' / Std.','Minijob':s.minijob?'Grenze '+money(limitFor(mKey(today()))):'aus','Darstellung':(DESIGNS.find(x=>x[0]===(s.design||'standard'))||DESIGNS[0])[1]+' · '+({auto:'Automatisch',light:'Hell',dark:'Dunkel'}[s.mode||'auto']),'Änderungsverlauf':(S.log||[]).length+((S.log||[]).length===1?' Eintrag':' Einträge'),'Feiertage & Ferien':(STATES.find(x=>x[0]===(s.state||''))||STATES[0])[1].replace('Nur bundesweite Feiertage','bundesweit'),'Persönliche Arbeitszeiten':`${s.defStart}–${s.defEnd} Uhr`,'Daten':Object.keys(S.days).length+' Tage','Geräte-Sync':gh?(ghErr?'Fehler':'aktiv'):'aus','Job-Archiv':archLive().length?archLive().length+(archLive().length===1?' Job':' Jobs'):'leer','Geräte':(n=>n+(n===1?' Gerät':' Geräte'))(Object.values(S.devices||{}).filter(v=>v&&!v.del).length||1)};
  $$('#v-einstellungen .set>.card').forEach(c=>{const h=c.querySelector('h2'),t=h.textContent,d=D.createElement('details'),sm=D.createElement('summary'),b=D.createElement('div'),v=D.createElement('span');d.className='card sd';d.dataset.k=t;d.open=!!setOpen[t];v.className='sv num';v.textContent=sv[t]||'';b.className='sb';h.remove();while(c.firstChild)b.appendChild(c.firstChild);sm.append(h,v);d.append(sm,b);c.replaceWith(d)});
  $$('[data-sync]').forEach(paintSync);bindSet()}
 let setOpen={};
@@ -777,10 +872,18 @@ function bindSet(){const s=new Proxy({},{get:(_,p)=>st()[p],set:(_,p,v)=>(st()[p
  on('ghOn','click',async()=>{const v=$('#ghTok').value.trim();if(!v){toast('Bitte Token einfügen');return}gh={token:v};ghSave();await ghSync();if(ghErr.startsWith('Token')){gh=null;ghSave();setSync('local');toast('Token ungültig – bitte prüfen')}else if(ghErr)toast(ghErr);else toast('Verbunden – Daten werden synchronisiert');rSet()});
  on('ghNow','click',async()=>{await ghSync();toast(ghErr||'Synchronisiert')});
  on('ghOff','click',async()=>{if(!await ask('Sync trennen?','Die Daten bleiben auf diesem Gerät und in GitHub erhalten. Dieses Gerät gleicht sich nur nicht mehr ab.','Trennen'))return;gh=null;ghSave();ghErr='';setSync('local');rSet()});
+ on('xNewJob','click',async()=>{const s=st(),nm=s.employer||'deinen bisherigen Job',has=Object.values(S.days).some(d=>d.a);
+  if(!await ask('Neuen Job beginnen?',has?`„${nm}“ wird im Job-Archiv gespeichert (Einstellungen → Job-Archiv). Danach startet die App leer – auch auf deinen anderen Geräten.`:'Es gibt noch keine erfassten Arbeitszeiten zum Archivieren. Die App wird zurückgesetzt – auch auf deinen anderen Geräten.',has?'Archivieren & neu starten':'Zurücksetzen'))return;
+  const it=has?archiveJob():null;
+  const ids=Object.keys(S.days).map(docId),dk=Object.keys(S.days);S.days={};dk.forEach(touch);S.conf=[];
+  S.settings={...JSON.parse(JSON.stringify(DEF)),mode:s.mode,design:s.design,state:s.state,logR:Date.now()};S.log=[];HC={};mkCf();
+  saveSettings();logAdd('',it?`Neuer Job begonnen – „${it.emp||'Job ohne Namen'}“ archiviert`:'Neustart');changed();bulk(ids);applyTheme();setOpen={'Job-Archiv':true};render();toast(it?'Archiviert – viel Erfolg im neuen Job!':'Zurückgesetzt')});
+ on('devName','change',e=>{devRename(e.target.value);rSet()});
  on('xReset','click',async()=>{
   if(await ask('Vorher Backup speichern?','Mit einem Backup kannst du deine bisherigen Daten später wiederherstellen (Einstellungen → Daten → Backup laden).','Backup speichern')){$('#xJson').click();await new Promise(r=>setTimeout(r,800))}
-  if(!await ask('Wirklich alle Daten löschen?','Alle Arbeitszeiten, Einstellungen und der Verlauf werden endgültig gelöscht – auch auf deinen anderen Geräten. Das kann nicht rückgängig gemacht werden.','Alle Daten löschen',true))return;
-  const s=st(),ids=Object.keys(S.days).map(docId),dk=Object.keys(S.days);S.days={};dk.forEach(touch);
+  if(!await ask('Wirklich alle Daten löschen?','Alle Arbeitszeiten, Einstellungen, der Verlauf und das Job-Archiv werden endgültig gelöscht – auch auf deinen anderen Geräten. Das kann nicht rückgängig gemacht werden.','Alle Daten löschen',true))return;
+  const s=st(),ids=Object.keys(S.days).map(docId),dk=Object.keys(S.days);S.days={};dk.forEach(touch);S.conf=[];
+  for(const a of archLive()){S.archive=S.archive.map(x=>x.id===a.id?{id:a.id,del:Date.now(),t:a.t}:x);ids.push('j_'+a.id)}
   S.settings={...JSON.parse(JSON.stringify(DEF)),mode:s.mode,design:s.design,logR:Date.now()};S.log=[];HC={};mkCf();
   saveSettings();logAdd('','Neustart: alle Daten gelöscht');changed();bulk(ids);applyTheme();setOpen={};render();toast('Alle Daten gelöscht – viel Erfolg im neuen Job!')});
  on('xDel','click',async()=>{if(!await ask('Alle Arbeitszeiten löschen?','Geplante und tatsächliche Zeiten werden endgültig entfernt. Einstellungen bleiben erhalten. Tipp: Vorher ein Backup speichern.','Alles löschen',true))return;const ids=Object.keys(S.days).map(docId);const dk=Object.keys(S.days);S.days={};dk.forEach(touch);logAdd('','Alle Arbeitszeiten gelöscht');changed();bulk(ids);toast('Alle Arbeitszeiten gelöscht')})}
@@ -984,30 +1087,33 @@ let ghBusy=false,ghAgain=false,ghT=null,ghLast=null,ghErr='';
 const ghSave=()=>{try{gh?localStorage.setItem(GHK,JSON.stringify(gh)):localStorage.removeItem(GHK)}catch(e){}};
 async function ghReq(path,opt={}){const r=await fetch(GA+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+gh.token,...(opt.body?{'Content-Type':'application/json'}:{})}});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
 
-const ghPayload=()=>JSON.stringify({app:'arbeitszeit',v:2,saved:new Date().toISOString(),settings:st(),setU:S.setU||0,days:S.days,tomb:S.tomb||{},log:S.log||[]});
+const ghPayload=()=>JSON.stringify({app:'arbeitszeit',v:2,saved:new Date().toISOString(),settings:st(),setU:S.setU||0,days:S.days,tomb:S.tomb||{},log:S.log||[],devices:S.devices||{},archive:S.archive||[]});
 async function ghFind(){for(let pg=1;pg<=5;pg++){const l=await ghReq('/gists?per_page=100&page='+pg);const g=l.find(x=>x.files&&x.files[GF]);if(g)return g.id;if(l.length<100)break}
  const g=await ghReq('/gists',{method:'POST',body:JSON.stringify({description:'Timco – Daten (nicht löschen)',public:false,files:{[GF]:{content:ghPayload()}}})});return g.id}
-function ghMerge(R){let push=false,pull=false;const rd=R.days||{},rt=R.tomb||{},ld=S.days,lt=S.tomb||(S.tomb={});
+function ghMerge(R){let push=false,pull=false;const last=+(gh&&gh.last)||0;const rd=R.days||{},rt=R.tomb||{},ld=S.days,lt=S.tomb||(S.tomb={});
  const ts=(d,t,k)=>d[k]?(+d[k].u||0):(k in t?+t[k]:-1);
  for(const k of new Set([...Object.keys(ld),...Object.keys(lt),...Object.keys(rd),...Object.keys(rt)])){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const a=ts(ld,lt,k),b=ts(rd,rt,k);
-  if(b>a){pull=true;if(rd[k]){const o={u:b};if(rd[k].p)o.p={...rd[k].p};if(rd[k].a)o.a={...rd[k].a};ld[k]=o;delete lt[k]}else{delete ld[k];lt[k]=b}}
+  if(last&&a>last&&b>last&&!sameVal(ld[k],rd[k])&&!(rd[k]&&rd[k].dv===DEV.id))addConf(k,ld[k]||null,rd[k]||null,rd[k]&&rd[k].dv);
+  if(b>a){pull=true;if(rd[k]){const o={u:b};if(rd[k].p)o.p={...rd[k].p};if(rd[k].a)o.a={...rd[k].a};if(rd[k].dv)o.dv=rd[k].dv;ld[k]=o;delete lt[k]}else{delete ld[k];lt[k]=b}}
   else if(a>b)push=true}
  if((+R.setU||0)>(+S.setU||0)&&R.settings){const old=st().state;S.settings={...DEF,...R.settings};S.setU=+R.setU;if(old!==st().state)HC={};mkCf();pull=true}
  else if((+S.setU||0)>(+R.setU||0)||!R.settings)push=true;
  {const rl=Array.isArray(R.log)?R.log:[],merged=mergeLog(S.log,rl);if(merged.length>rl.length)push=true;if(merged.length>(S.log||[]).length)pull=true;S.log=merged}
+ {const rv=R.devices||{},lv=S.devices||(S.devices={});for(const id of new Set([...Object.keys(rv),...Object.keys(lv)])){const x=lv[id],y=rv[id];const tx=x?+x.t||0:-1,ty=y?+y.t||0:-1;if(ty>tx){lv[id]={...y};pull=true}else if(tx>ty)push=true}}
+ {const ra=Array.isArray(R.archive)?R.archive:[],m=new Map();for(const a of S.archive||[])m.set(a.id,a);let ch=false;for(const a of ra){if(!a||!a.id)continue;const l=m.get(a.id);if(!l||(a.del&&!l.del)){m.set(a.id,a);pull=true;ch=true}else if(l.del&&!a.del)push=true}for(const l of S.archive||[])if(!ra.find(a=>a&&a.id===l.id))push=true;if(ch)S.archive=[...m.values()]}
  if(pull)applyTheme();
  return{push,pull}}
 async function ghSync(){if(!STANDALONE||!gh||!gh.token)return;if(ghBusy){ghAgain=true;return}ghBusy=true;setSync('wait');
  try{if(!gh.id){gh.id=await ghFind();ghSave()}
   let g;try{g=await ghReq('/gists/'+gh.id)}catch(e){if(e.status!==404)throw e;gh.id=await ghFind();ghSave();g=await ghReq('/gists/'+gh.id)}
   const f=g.files&&g.files[GF];let R={};if(f){let txt=f.content;if(f.truncated&&f.raw_url)txt=await (await fetch(f.raw_url,{cache:'no-store'})).text();try{R=JSON.parse(txt||'{}')||{}}catch(e){R={}}}
-  const{push,pull}=ghMerge(R);
+  const mine=devTouch();const{push,pull}=ghMerge(R);
   if(pull){ver++;C=null;saveLocal();render()}
   const oldIcs=!!(g.files&&g.files['arbeitszeit.ics']);
-  if(push||!f||oldIcs)await ghReq('/gists/'+gh.id,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:ghPayload()},...(oldIcs?{'arbeitszeit.ics':null}:{})}})});
-  ghLast=new Date();ghErr='';setSync('ok')}
+  if(push||mine||!f||oldIcs)await ghReq('/gists/'+gh.id,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:ghPayload()},...(oldIcs?{'arbeitszeit.ics':null}:{})}})});
+  ghLast=new Date();gh.last=Date.now();ghSave();ghErr='';setSync('ok');if((S.conf||[]).length)render()}
  catch(e){ghErr=e.status===401?'Token ungültig oder abgelaufen':(e.status===403||e.status===429)?'GitHub-Limit erreicht – später erneut':'Keine Verbindung – lokal gespeichert';setSync(e.status===401?'err':'off')}
- finally{ghBusy=false;if(view==='einstellungen'&&!$('#v-einstellungen').contains(D.activeElement))rSet();if(ghAgain){ghAgain=false;ghSync()}}}
+ finally{ghBusy=false;if(view==='einstellungen'&&!(D.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(D.activeElement.tagName)&&$('#v-einstellungen').contains(D.activeElement)))rSet();if(ghAgain){ghAgain=false;ghSync()}}}
 const ghSoon=()=>{if(!STANDALONE||!gh)return;clearTimeout(ghT);ghT=setTimeout(ghSync,1500)};
 setInterval(()=>{if(!D.hidden)ghSync()},120000);
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)ghSync()});
