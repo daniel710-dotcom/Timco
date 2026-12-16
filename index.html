@@ -502,15 +502,13 @@ addEventListener('hashchange',go);
 function render(force){if(view==='uebersicht')rDash();else if(view==='kalender')rCal();else if(view==='statistik')rStats();else if(force||!$('#v-einstellungen').contains(D.activeElement))rSet()}
 function renderNonSettings(){if(view!=='einstellungen')render()}
 
-function dayRow(k,c,{tab=''}={}){const d=S.days[k]||{},dt=parse(k),h=holAt(k),open=!d.a&&d.p&&k<c.t;
- const st2=d.a?'a':open?'o':'p',x=d.a||d.p||{},chips=[];
- if(h)chips.push(`<span class="ec h">${ICO.star}${esc(h)}${d.a?' · gearbeitet':''}</span>`);
- if(open)chips.push('<span class="ec o">Ist-Zeit fehlt</span>');else if(!d.a)chips.push('<span class="ec p">geplant</span>');
- if(x.b)chips.push(`<span class="ec">${ICO.pause}${x.b} min</span>`);
- if(d.a&&d.p&&(d.p.s!==d.a.s||d.p.e!==d.a.e))chips.push(`<span class="ec">Plan ${d.p.s}–${d.p.e}</span>`);
- const note=(d.a&&d.a.n)||(d.p&&d.p.n);if(note)chips.push(`<span class="ec n">${ICO.note}${esc(note)}</span>`);
- const right=d.a?`<b>${dur(dayMin(d))}</b>${st().model==='fixed'?'':`<small>${money(c.dayEarn[k]||0)}</small>`}`:`<b>${dur(planMin(d))}</b><small>${open?'offen':'geplant'}</small>`;
- return`<button class="er ${st2}" data-day="${k}"${tab?` data-tab="${tab}"`:''}><span class="d"><b>${dt.getDate()}</b><small>${WD[dt.getDay()]}</small></span><span class="m"><span class="t num">${x.s} – ${x.e}<small>Uhr</small></span>${chips.length?`<span class="ch">${chips.join('')}</span>`:''}</span><span class="r num">${right}</span></button>`}
+function dayRow(k,c,{tab=''}={}){const d=S.days[k]||{},dt=parse(k),h=holAt(k);
+ let main='',sub='',right='';
+ if(d.a){const mn=dayMin(d);main=`${d.a.s}–${d.a.e} Uhr`;sub=(d.a.b?`${d.a.b} min Pause`:'ohne Pause')+(d.p?` · geplant ${d.p.s}–${d.p.e}`:'');right=`${dur(mn)}<small>${money(c.dayEarn[k]||0)}</small>`}
+ else if(d.p){main=`${d.p.s}–${d.p.e} Uhr`;sub=k<c.t?'Ist-Zeit fehlt noch':'geplant'+(d.p.b?` · ${d.p.b} min Pause`:'');right=`${dur(planMin(d))}<small>${k<c.t?'offen':'geplant'}</small>`}
+ const tags=(h?`<span class="tag h">${esc(h)}${d.a?' · gearbeitet':''}</span> `:'')+(d.a?'':d.p&&k<c.t?'<span class="tag o">offen</span> ':'');
+ const note=(d.a&&d.a.n)||(d.p&&d.p.n);
+ return`<button class="li" data-day="${k}"${tab?` data-tab="${tab}"`:''}><span class="d"><b>${dt.getDate()}</b><small>${WD[dt.getDay()]}</small></span><span class="m"><b>${main}</b><span>${tags}${esc(sub)}${note?' · '+esc(note):''}</span></span><span class="r num">${right}</span></button>`}
 
 function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mon(c,c.cm),pm=addMonths(c.cm,-1),p=mon(c,pm);
  const d0=new Date(),hello=d0.getHours()<11?'Guten Morgen':d0.getHours()<18?'Hallo':'Guten Abend';
@@ -573,6 +571,7 @@ let mjOpen=false;
 D.addEventListener('toggle',e=>{if(e.target.id==='mjMore')mjOpen=e.target.open},true);
 
 /* Kalender */
+let entOpen=false;
 function rCal(){const c=compute(),t=c.t,f=parse(cm+'-01'),lead=(f.getDay()+6)%7,start=addDays(cm+'-01',-lead),m=mon(c,cm),j=minijob(c,cm);
  let cells='';for(let i=0;i<42;i++){const k=addDays(start,i);if(i>=35&&mKey(k)!==cm&&i%7===0)break;const d=S.days[k]||{},dt=parse(k),h=holAt(k),fe=ferAt(k),out=mKey(k)!==cm,we=dt.getDay()%6===0;
   let v='';if(d.a)v=`<span class="v a num">${durS(dayMin(d))}</span>`;else if(d.p)v=k<t?`<span class="v o">offen</span>`:`<span class="v p num">${d.p.s.slice(0,2).replace(/^0/,'')}–${d.p.e.slice(0,2).replace(/^0/,'')}</span>`;
@@ -588,11 +587,12 @@ function rCal(){const c=compute(),t=c.t,f=parse(cm+'-01'),lead=(f.getDay()+6)%7,
  <div class="grid" style="align-content:start">
   <div class="grid g2"><div class="card tile"><div class="l">Gearbeitet</div><div class="v num">${hrs(m.min)}</div><div class="s">${m.worked} ${m.worked===1?'Tag':'Tage'}</div></div><div class="card tile"><div class="l">Verdient</div><div class="v num">${money(m.earn)}</div><div class="s num">${st().minijob?pct(j.p)+' der Grenze':''}</div></div>
   <div class="card tile"><div class="l">Noch geplant</div><div class="v num">${hrs(m.plannedLeft)}</div><div class="s">${m.planDays} ${m.planDays===1?'Tag':'Tage'}</div></div><div class="card tile"><div class="l">Überstunden</div><div class="v num">${dur(m.ot)}</div><div class="s">${st().otMode==='target'&&+st().target>0?'vs. Monats-Soll':'vs. Planung'}</div></div></div>
-  <div class="card"><h2>Einträge im ${MON[+cm.slice(5)-1]}</h2><div class="list">${ks.length?ks.map(k=>dayRow(k,c)).join(''):'<div class="empty">Keine Einträge in diesem Monat.</div>'}</div>
+  <div class="card"><details class="sd" id="entMore"${entOpen?' open':''}><summary><h2 style="margin:0">Einträge im ${MON[+cm.slice(5)-1]}</h2><span class="sv">${ks.length} ${ks.length===1?'Eintrag':'Einträge'}</span></summary><div class="list" style="margin-top:10px">${ks.length?ks.map(k=>dayRow(k,c)).join(''):'<div class="empty">Keine Einträge in diesem Monat.</div>'}</div></details>
   ${hols.length?`<h2 style="margin:16px 0 8px;font-size:16px">Feiertage</h2><div class="list">${hols.map(([k,n])=>`<button class="li" data-day="${k}"><span class="d"><b>${parse(k).getDate()}</b><small>${WD[parse(k).getDay()]}</small></span><span class="m"><b>${esc(n)}</b><span>Feiertag</span></span></button>`).join('')}</div>`:''}${ferList(cm)}</div>
   ${monthCard(cm,c)}
  </div></div>`;
  bindMonth(cm);
+ {const em=$('#entMore');if(em)em.addEventListener('toggle',()=>{entOpen=em.open})}
  $('#mPrev').onclick=()=>{cm=addMonths(cm,-1);rCal()};$('#mNext').onclick=()=>{cm=addMonths(cm,1);rCal()};$('#mNow').onclick=()=>{cm=mKey(today());rCal()};
  const g=$('#calGrid');let sx=null;g.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});g.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70){cm=addMonths(cm,dx<0?1:-1);rCal()}},{passive:true})}
 
