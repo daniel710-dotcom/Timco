@@ -184,8 +184,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box
 .chart .gl{stroke:var(--line)}
 .chart .bx{cursor:pointer}
 .kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
-.detail{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 18px}
-.detail b{font-weight:800}
+.dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(min-width:900px){.dg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dg>div{background:var(--soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.dg .l{font-size:13px;font-weight:600;color:var(--mut)}
+.dg b{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.dg small{font-size:13px;color:var(--mut);font-weight:600}
+.pz{grid-column:1/-1;margin-top:-4px}
+.pz summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:700;color:var(--mut)}
+.pz summary::-webkit-details-marker{display:none}
+.pz summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 3px}
+.pz[open] summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+.pz .chips{padding:4px 0 2px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
@@ -280,7 +290,7 @@ const legalMilo=k=>{let v=null;for(const[f,x]of MILO)if(f<=k)v=x;return v};
 
 /* ---------- Zustand ---------- */
 const LS='arbeitszeit.v1';
-const DEF={model:'hourly',rates:[{from:'2000-01-01',rate:15}],salary:0,currency:'EUR',state:'',milo:{},minijob:true,defStart:'08:00',defEnd:'16:00',defPause:0,otMode:'plan',target:0,startDate:''};
+const DEF={model:'hourly',rates:[{from:'2000-01-01',rate:15}],salary:0,currency:'EUR',state:'',milo:{},minijob:true,defStart:'08:00',defEnd:'16:00',defPause:0,otMode:'plan',target:0,startDate:'',employer:'',empSince:''};
 let S={settings:{...DEF},days:{},tomb:{},setU:0};
 let ver=0,C=null;
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.days){S={settings:{...DEF,...j.settings},days:j.days,tomb:j.tomb||{},setU:+j.setU||0}}}catch(e){}
@@ -413,31 +423,35 @@ addEventListener('hashchange',go);
 function render(force){if(view==='uebersicht')rDash();else if(view==='kalender')rCal();else if(view==='statistik')rStats();else if(force||!$('#v-einstellungen').contains(D.activeElement))rSet()}
 function renderNonSettings(){if(view!=='einstellungen')render()}
 
-function dayRow(k,c,{showPlan=true}={}){const d=S.days[k]||{},dt=parse(k),h=holAt(k);
+function dayRow(k,c,{tab=''}={}){const d=S.days[k]||{},dt=parse(k),h=holAt(k);
  let main='',sub='',right='';
  if(d.a){const mn=dayMin(d);main=`${d.a.s}–${d.a.e} Uhr`;sub=(d.a.b?`${d.a.b} min Pause`:'ohne Pause')+(d.p?` · geplant ${d.p.s}–${d.p.e}`:'');right=`${dur(mn)}<small>${money(c.dayEarn[k]||0)}</small>`}
  else if(d.p){main=`${d.p.s}–${d.p.e} Uhr`;sub=k<c.t?'Ist-Zeit fehlt noch':'geplant'+(d.p.b?` · ${d.p.b} min Pause`:'');right=`${dur(planMin(d))}<small>${k<c.t?'offen':'geplant'}</small>`}
  const tags=(h?`<span class="tag h">${esc(h)}${d.a?' · gearbeitet':''}</span> `:'')+(d.a?'':d.p&&k<c.t?'<span class="tag o">offen</span> ':'');
  const note=(d.a&&d.a.n)||(d.p&&d.p.n);
- return`<button class="li" data-day="${k}"><span class="d"><b>${dt.getDate()}</b><small>${WD[dt.getDay()]}</small></span><span class="m"><b>${main}</b><span>${tags}${esc(sub)}${note?' · '+esc(note):''}</span></span><span class="r num">${right}</span></button>`}
+ return`<button class="li" data-day="${k}"${tab?` data-tab="${tab}"`:''}><span class="d"><b>${dt.getDate()}</b><small>${WD[dt.getDay()]}</small></span><span class="m"><b>${main}</b><span>${tags}${esc(sub)}${note?' · '+esc(note):''}</span></span><span class="r num">${right}</span></button>`}
 
 function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mon(c,c.cm),pm=addMonths(c.cm,-1),p=mon(c,pm);
  const d0=new Date(),hello=d0.getHours()<11?'Guten Morgen':d0.getHours()<18?'Hallo':'Guten Abend';
  let hero;
- if(td.a)hero=`<div class="l mut" style="font-weight:600">Heute gearbeitet</div><div class="big num">${dur(c.tMin)}</div><div class="row mut" style="font-weight:600">${td.a.s}–${td.a.e} Uhr · ${money(c.tEarn)} verdient</div><div class="row"><button class="btn" data-day="${t}" data-tab="a">Bearbeiten</button></div>`;
- else if(td.p)hero=`<div class="l mut" style="font-weight:600">Heute geplant</div><div class="big num">${td.p.s}–${td.p.e}</div><div class="mut" style="font-weight:600">${dur(planMin(td))} geplant${td.p.n?' · '+esc(td.p.n):''}</div><div class="row"><button class="btn pri" data-day="${t}" data-tab="a">Ist-Zeit eintragen</button><button class="btn" data-copyplan="${t}">Wie geplant gearbeitet</button></div>`;
+ if(td.a)hero=`<div class="l mut" style="font-weight:600">Heute gearbeitet</div><div class="big num">${dur(c.tMin)}</div><div class="row mut" style="font-weight:600">${td.a.s}–${td.a.e} Uhr · ${money(c.tEarn)} verdient</div><div class="row"><button class="btn dan" data-delday="${t}" data-part="a">Löschen</button><button class="btn" data-day="${t}" data-tab="a">Bearbeiten</button></div>`;
+ else if(td.p)hero=`<div class="l mut" style="font-weight:600">Heute geplant</div><div class="big num">${td.p.s}–${td.p.e}</div><div class="mut" style="font-weight:600">${dur(planMin(td))} geplant${td.p.n?' · '+esc(td.p.n):''}</div><div class="row"><button class="btn dan" data-delday="${t}" data-part="p">Löschen</button><button class="btn pri" data-day="${t}" data-tab="a">Ist-Zeit eintragen</button><button class="btn" data-copyplan="${t}">Wie geplant gearbeitet</button></div>`;
  else hero=`<div class="l mut" style="font-weight:600">Heute</div><div class="big">Kein Dienst geplant</div><div class="row"><button class="btn pri" data-day="${t}" data-tab="a">Arbeitszeit eintragen</button><button class="btn" data-day="${t}" data-tab="p">Planen</button></div>`;
  const up=Object.keys(S.days).filter(k=>k>=t&&S.days[k].p&&!S.days[k].a).sort().slice(0,5);
  const open=Object.keys(S.days).filter(k=>k<t&&k>=(s.startDate||'')&&S.days[k].p&&!S.days[k].a).sort().reverse().slice(0,3);
  const mx=Math.max(m.min,p.min,1),mxe=Math.max(m.earn,p.earn,1);
  $('#v-uebersicht').innerHTML=`
- <div class="top"><div><h1>${hello}</h1><p class="mut" style="font-weight:600">${longDate(t)}</p></div><span data-sync></span></div>
+ <div class="top"><div><h1>${hello}</h1><p class="mut" style="font-weight:600">${longDate(t)}${s.employer?' · '+esc(s.employer):''}</p></div><span data-sync></span></div>
  <div class="grid dash">
   <div class="grid" style="align-content:start">
    <div class="card hero">${h?`<span class="tag h" style="align-self:flex-start">Feiertag: ${esc(h)}</span>`:''}${hero}</div>
    ${s.minijob?mjCard(c):''}
   </div>
   <div class="grid" style="align-content:start">
+   <div class="card"><div class="row sp" style="margin-bottom:6px"><h2 style="margin:0">Nächste Arbeitstage</h2><button class="btn sm ghost" data-day="${addDays(t,1)}" data-tab="p">+ Planen</button></div>
+    <div class="list">${up.length?up.map(k=>dayRow(k,c)).join(''):'<div class="empty">Noch keine Arbeitstage geplant. Tippe im Kalender auf einen Tag, um ihn zu planen.</div>'}</div>
+    ${open.length?`<h2 style="margin:16px 0 6px;font-size:16px">Ist-Zeit fehlt</h2><div class="list">${open.map(k=>dayRow(k,c,{tab:'a'})).join('')}</div>`:''}
+   </div>
    <div class="grid g2">
     <div class="card tile"><div class="l">${MON[+c.cm.slice(5)-1]}</div><div class="v num">${hrs(m.min)}</div><div class="s num">${money(m.earn)}</div></div>
     <div class="card tile"><div class="l">Diese Woche</div><div class="v num">${hrs(c.wMin)}</div><div class="s num">${money(c.wEarn)}</div></div>
@@ -451,14 +465,11 @@ function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mo
     </div>
     <div class="legend" style="margin-bottom:0"><span><i style="background:var(--ink)"></i>${MON[+c.cm.slice(5)-1]}: ${hrs(m.min)} · ${money(m.earn)}</span><span><i style="background:var(--bar)"></i>${MON[+pm.slice(5)-1]}: ${hrs(p.min)} · ${money(p.earn)}</span></div>
    </div>
-   <div class="card"><div class="row sp" style="margin-bottom:6px"><h2 style="margin:0">Nächste Arbeitstage</h2><button class="btn sm ghost" data-day="${addDays(t,1)}" data-tab="p">+ Planen</button></div>
-    <div class="list">${up.length?up.map(k=>dayRow(k,c)).join(''):'<div class="empty">Noch keine Arbeitstage geplant. Tippe im Kalender auf einen Tag, um ihn zu planen.</div>'}</div>
-    ${open.length?`<h2 style="margin:16px 0 6px;font-size:16px">Ist-Zeit fehlt</h2><div class="list">${open.map(k=>dayRow(k,c)).join('')}</div>`:''}
-   </div>
   </div>
  </div>`;
  $$('[data-sync]').forEach(paintSync)}
 
+function tenure(k){const a=parse(k),b=parse(today());if(a>b)return'Beginnt am '+a.getDate()+'. '+MON[a.getMonth()]+' '+a.getFullYear()+'.';let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;const y=Math.floor(m/12),r=m%12,P=[];if(y)P.push(y+(y===1?' Jahr':' Jahren'));if(r)P.push(r+(r===1?' Monat':' Monaten'));return'Du arbeitest dort seit '+(P.length?P.join(' und '):'weniger als einem Monat')+'.'}
 function mjCard(c){const j=minijob(c,c.cm),cls=j.p>=100?'o':j.p>=80?'w':'';
  const fcW=Math.min(100,j.lim?j.fc/j.lim*100:0);
  let al='';
@@ -516,7 +527,7 @@ function rStats(){const c=compute(),S6=series(c,range),pm=addMonths(c.cm,-1),m=m
   <div class="card tile"><div class="l">Überstundenkonto</div><div class="v num" style="color:${kon<0?'var(--bad)':kon>0?'var(--good)':'inherit'}">${dur(kon)}</div><div class="s">Diesen Monat ${dur(m.ot)}</div></div>
   <div class="card tile"><div class="l">Ø pro Monat mit Einträgen</div><div class="v num">${hrs(avgH)}</div><div class="s num">${money(avgE)} · ${dur(avgO)} Überstd.</div></div>
  </div>
- <div class="detail" id="det"></div>
+ <div class="card" id="det" style="margin-top:14px"></div>
  <div class="grid" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))">
   <div class="card"><h2>Arbeitsstunden pro Monat</h2><svg class="chart" id="chH" height="220"></svg></div>
   <div class="card"><h2>Verdienst pro Monat</h2><svg class="chart" id="chE" height="220"></svg></div>
@@ -534,7 +545,17 @@ function rStats(){const c=compute(),S6=series(c,range),pm=addMonths(c.cm,-1),m=m
  statsDraw=draw}
 let statsDraw=null,statsW={};const statsRO=new ResizeObserver(es=>{let ch=false;for(const e of es){const w=Math.round(e.contentRect.width);if(statsW[e.target.id]!==w){statsW[e.target.id]=w;ch=true}}if(ch&&view==='statistik'&&statsDraw)statsDraw()});
 function det(c,S6){const i=S6.findIndex(x=>x.mk===selM),x=S6[i];if(!x)return;const pk=addMonths(x.mk,-1),p=mon(c,pk);
- $('#det').innerHTML=`<span><b>${mName(x.mk)}</b>${x.cur?' (aktuell)':''}</span><span>Stunden <b class="num">${dur(x.min)}</b> ${chg(x.min,p.min)}</span><span>Verdienst <b class="num">${money(x.earn)}</b> ${chg(x.earn,p.earn)}</span><span>Überstunden <b class="num">${dur(x.ot)}</b></span><span>Konto <b class="num">${x.konto==null?'–':dur(x.konto)}</b></span><span>Tage <b>${x.worked}</b></span>`}
+ const vs=' vs. '+MON[+pk.slice(5)-1],per=x.worked?x.min/x.worked:0;
+ $('#det').innerHTML=`<div class="row sp"><h2 style="margin:0">${mName(x.mk)}</h2>${x.cur?'<span class="tag a">aktueller Monat</span>':''}</div>
+ <p class="hint" style="margin-top:4px">Tippe auf einen Monat im Diagramm, um ihn hier anzuzeigen.</p>
+ <div class="dg">
+  <div><span class="l">Arbeitsstunden</span><b class="num">${dur(x.min)}</b><small>${chg(x.min,p.min)}${vs}</small></div>
+  <div><span class="l">Verdienst</span><b class="num">${money(x.earn)}</b><small>${chg(x.earn,p.earn)}${vs}</small></div>
+  <div><span class="l">Überstunden</span><b class="num">${dur(x.ot)}</b><small>im Monat</small></div>
+  <div><span class="l">Überstundenkonto</span><b class="num">${x.konto==null?'–':dur(x.konto)}</b><small>Stand Monatsende</small></div>
+  <div><span class="l">Arbeitstage</span><b class="num">${x.worked}</b><small>${p.worked}${vs}</small></div>
+  <div><span class="l">Ø pro Arbeitstag</span><b class="num">${x.worked?dur(per):'–'}</b><small>${x.worked&&st().model!=='fixed'?money(x.earn/x.worked)+' pro Tag':'&nbsp;'}</small></div>
+ </div>`}
 function nice(mx){if(mx<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(mx))),f=mx/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e}
 function chart(svg,data,o){const W=svg.clientWidth||svg.parentNode.clientWidth||320,H=220,L=48,R=8,T=12,B=28,n=data.length;
  const vals=data.map(o.v),l2=o.l2?data.map(o.l2):[];let mx=Math.max(0,...vals,...l2.filter(v=>v!=null)),mn=o.signed?Math.min(0,...vals,...l2.filter(v=>v!=null)):0;
@@ -563,6 +584,11 @@ function rSet(){const s=st(),y=new Date().getFullYear(),R=s.rates&&s.rates.lengt
  $('#v-einstellungen').innerHTML=`
  <div class="top"><div><h1>Einstellungen</h1><p class="mut" style="font-weight:600">Änderungen werden sofort gespeichert und überall übernommen.</p></div><span data-sync></span></div>
  <div class="set">
+ <div class="card"><h2>Arbeitgeber</h2>
+  <label class="fl">Name des Arbeitgebers<input id="sEmp" maxlength="80" autocomplete="organization" value="${esc(s.employer||'')}" placeholder="z. B. Bäckerei Müller"></label>
+  <label class="fl">Dort angestellt seit<input type="date" id="sEmpSince" value="${esc(s.empSince||'')}"></label>
+  ${s.empSince?`<p class="hint">${esc(tenure(s.empSince))}</p>`:''}
+ </div>
  <div class="card"><h2>Gehalt</h2>
   <div class="seg" role="group" aria-label="Gehaltsmodell"><button data-model="hourly" aria-pressed="${s.model!=='fixed'}">Stundenlohn</button><button data-model="fixed" aria-pressed="${s.model==='fixed'}">Monatl. Festgehalt</button></div>
   ${s.model==='fixed'?`<label class="fl">Monatliches Festgehalt<input id="sSalary" inputmode="decimal" value="${esc(dec(s.salary||0))}"></label><p class="hint">Jeder Monat ab Startdatum zählt mit dem Festgehalt. Tagesverdienst = Anteil nach gearbeiteten Stunden.</p>`:
@@ -602,7 +628,7 @@ function rSet(){const s=st(),y=new Date().getFullYear(),R=s.rates&&s.rates.lengt
   <label class="fl">2. Token einfügen<input type="password" id="ghTok" autocomplete="off" spellcheck="false" placeholder="ghp_…"></label>
   <button class="btn pri" id="ghOn" style="align-self:flex-start">3. Verbinden</button>`}</div>`:''}
  </div>`;
- const sv={'Gehalt':s.model==='fixed'?money(s.salary||0)+' / Monat':money(rateAt(today()))+' / Std.','Minijob':s.minijob?'Grenze '+money(limitFor(mKey(today()))):'aus','Feiertage':(STATES.find(x=>x[0]===(s.state||''))||STATES[0])[1].replace('Nur bundesweite Feiertage','bundesweit'),'Persönliche Arbeitszeiten':`${s.defStart}–${s.defEnd} Uhr`,'Daten':Object.keys(S.days).length+' Tage','Geräte-Sync':gh?(ghErr?'Fehler':'aktiv'):'aus'};
+ const sv={'Arbeitgeber':s.employer||'nicht angegeben','Gehalt':s.model==='fixed'?money(s.salary||0)+' / Monat':money(rateAt(today()))+' / Std.','Minijob':s.minijob?'Grenze '+money(limitFor(mKey(today()))):'aus','Feiertage':(STATES.find(x=>x[0]===(s.state||''))||STATES[0])[1].replace('Nur bundesweite Feiertage','bundesweit'),'Persönliche Arbeitszeiten':`${s.defStart}–${s.defEnd} Uhr`,'Daten':Object.keys(S.days).length+' Tage','Geräte-Sync':gh?(ghErr?'Fehler':'aktiv'):'aus'};
  $$('#v-einstellungen .set>.card').forEach(c=>{const h=c.querySelector('h2'),t=h.textContent,d=D.createElement('details'),sm=D.createElement('summary'),b=D.createElement('div'),v=D.createElement('span');d.className='card sd';d.dataset.k=t;d.open=!!setOpen[t];v.className='sv num';v.textContent=sv[t]||'';b.className='sb';h.remove();while(c.firstChild)b.appendChild(c.firstChild);sm.append(h,v);d.append(sm,b);c.replaceWith(d)});
  $$('[data-sync]').forEach(paintSync);bindSet()}
 let setOpen={};
@@ -613,6 +639,8 @@ function bindSet(){const s=new Proxy({},{get:(_,p)=>st()[p],set:(_,p,v)=>(st()[p
  $$('[data-ri]').forEach(inp=>inp.addEventListener('input',()=>{if(!s.rates||!s.rates.length)s.rates=[{from:'2000-01-01',rate:15}];const r=s.rates[+inp.dataset.ri];if(!r)return;if(inp.dataset.rf==='rate'){const v=pnum(inp.value);if(isFinite(v)&&v>=0)r.rate=v;else return}else r.from=inp.value||'2000-01-01';saveSettings()}));
  $$('[data-rdel]').forEach(b=>b.onclick=()=>{s.rates.splice(+b.dataset.rdel,1);saveSettings();rSet()});
  on('rAdd','click',()=>{const R=sortedRates();(s.rates=s.rates||[]).push({from:today(),rate:R.length?+R[R.length-1].rate:15});saveSettings();rSet()});
+ on('sEmp','input',e=>{s.employer=e.target.value.slice(0,80);saveSettings()});
+ on('sEmpSince','change',e=>{s.empSince=e.target.value;saveSettings();rSet()});
  on('sCur','change',e=>{s.currency=e.target.value;mkCf();saveSettings()});
  on('sMj','change',e=>{s.minijob=e.target.checked;saveSettings()});
  on('sMilo','change',e=>{const v=pnum(e.target.value),y=new Date().getFullYear();if(!isFinite(v)||v<=0){toast('Bitte gültigen Betrag eingeben');return}s.milo={...(s.milo||{})};if(Math.abs(v-(legalMilo(y+'-12-31')||0))<0.001)delete s.milo[y];else s.milo[y]=v;saveSettings();rSet()});
@@ -647,25 +675,25 @@ function xlsx(){const go2=()=>{try{const X=window.XLSX,wb=X.utils.book_new();X.u
 
 /* ---------- Tagesdialog ---------- */
 let sk=null,stab='a';
-function openDay(k,tab){sk=k;const d=S.days[k]||{};stab=tab||(d.a||k<=today()?'a':'p');if(!tab&&!d.a&&d.p&&k>today())stab='p';rSheet();$('#ov').hidden=false;setTimeout(()=>{const f=$('#sheet input');f&&matchMedia('(min-width:700px)').matches&&f.focus()},50)}
+function openDay(k,tab){sk=k;const d=S.days[k]||{};stab=tab||(d.a?'a':d.p?'p':k<=today()?'a':'p');rSheet();$('#ov').hidden=false;setTimeout(()=>{const f=$('#sheet input');f&&matchMedia('(min-width:700px)').matches&&f.focus()},50)}
 function closeSheet(){$('#ov').hidden=true;sk=null}
 function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),c=compute(),s=st(),T=stab==='a';
  const f=T?(d.a||(d.p?{s:'',e:'',b:d.p.b||0}:{s:'',e:'',b:0})):(d.p||{s:s.defStart,e:s.defEnd,b:s.defPause||0,n:''});
  $('#sheet').innerHTML=`<div class="grab"></div>
  <div class="sh"><div><h2 id="shTitle">${midDate(k)}</h2><div class="row" style="margin-top:6px;gap:6px">${h?`<span class="tag h">Feiertag: ${esc(h)}</span>`:''}${d.a?'<span class="tag a">erfasst</span>':d.p?(k<today()?'<span class="tag o">Ist-Zeit fehlt</span>':'<span class="tag p">geplant</span>'):''}</div></div><button class="iconbtn" id="shX" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
  <div class="summary"><div><span class="mut">Geplant</span><b class="num">${d.p?`${d.p.s}–${d.p.e}`:'–'}</b><span class="mut num">${d.p?dur(planMin(d)):''}</span></div><div><span class="mut">Tatsächlich</span><b class="num">${d.a?`${d.a.s}–${d.a.e}`:'–'}</b><span class="mut num">${d.a?dur(dayMin(d))+' · '+money(c.dayEarn[k]||0):''}</span></div></div>
- <div class="seg" style="margin-top:14px" role="group" aria-label="Art"><button data-st="a" aria-pressed="${T}">Tatsächlich</button><button data-st="p" aria-pressed="${!T}">Geplant</button></div>
+ <div class="seg" style="margin-top:14px" role="group" aria-label="Art"><button data-st="p" aria-pressed="${!T}">Geplant</button><button data-st="a" aria-pressed="${T}">Tatsächlich</button></div>
  <form id="dayForm" novalidate>
  <div class="fs">
   <label class="fl">Beginn<span class="inrow"><input type="time" id="fS" value="${esc(f.s)}" required>${T?'<button type="button" class="chip" data-now="fS">Jetzt</button>':''}</span></label>
   <label class="fl">Ende<span class="inrow"><input type="time" id="fE" value="${esc(f.e)}" required>${T?'<button type="button" class="chip" data-now="fE">Jetzt</button>':''}</span></label>
+  ${T&&d.p?`<button type="button" class="btn sm" id="fCopy" style="grid-column:1/-1;justify-self:start;margin-top:-4px">↳ Geplante Zeit übernehmen (${d.p.s}–${d.p.e})</button>`:''}
   <label class="fl full">Pause in Minuten${T?'':' (optional)'}<input type="number" id="fB" min="0" step="1" inputmode="numeric" value="${esc(f.b||0)}"></label>
-  <div class="chips full">${[0,15,30,45,60].map(v=>`<button type="button" class="chip" data-pause="${v}" aria-pressed="${+(f.b||0)===v}">${v} min</button>`).join('')}</div>
+  <details class="pz"><summary>Pause schnell auswählen</summary><div class="chips">${[0,15,30,45,60].map(v=>`<button type="button" class="chip" data-pause="${v}" aria-pressed="${+(f.b||0)===v}">${v} min</button>`).join('')}</div></details>
   <label class="fl full">Notiz (optional)<textarea id="fN" maxlength="500">${esc(f.n||'')}</textarea></label>
   ${T?'':`<label class="fl full"><span class="row" style="gap:8px"><input type="checkbox" id="fRep" style="width:22px;min-height:22px"> Wöchentlich wiederholen bis</span><input type="date" id="fRepTo" value="${addDays(k,28)}" min="${addDays(k,7)}" disabled></label>`}
  </div>
  <div class="result" id="fRes"></div><div class="err" id="fErr" role="alert"></div>
- ${T&&d.p&&!d.a?'<button type="button" class="btn sm ghost" id="fCopy" style="padding-left:0">↳ Geplante Zeit übernehmen</button>':''}
  <div class="acts">${(T?d.a:d.p)?'<button type="button" class="btn dan" id="fDel">Löschen</button>':''}<button type="submit" class="btn pri" style="flex:2">${T?'Arbeitszeit speichern':'Plan speichern'}</button></div>
  </form>`;
  const upd=()=>{const s1=$('#fS').value,e1=$('#fE').value,b=parseInt($('#fB').value)||0,mn=span(s1,e1,b);$$('[data-pause]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.pause===b));
@@ -692,7 +720,8 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#cov').hidden)$('#cNo').click();else if(!$('#ov').hidden)closeSheet()}});
 
 /* globale Klicks */
-D.addEventListener('click',e=>{const t=e.target.closest('[data-day],[data-quick],[data-copyplan],[data-range],.bx');if(!t)return;
+D.addEventListener('click',e=>{const t=e.target.closest('[data-day],[data-quick],[data-copyplan],[data-range],[data-delday],.bx');if(!t)return;
+ if(t.dataset.delday){const k=t.dataset.delday,pt=t.dataset.part;const prev=setDay(k,pt,null);toast(pt==='a'?'Ist-Zeit gelöscht':'Plan gelöscht',()=>restoreDay(k,prev));return}
  if(t.matches('.bx')){selM=t.dataset.mk;statsDraw&&statsDraw();return}
  if(t.dataset.range){range=+t.dataset.range;rStats();return}
  if(t.dataset.copyplan){const k=t.dataset.copyplan,d=S.days[k];if(d&&d.p){const prev=setDay(k,'a',{s:d.p.s,e:d.p.e,b:d.p.b||0,n:''});toast(`Gespeichert: ${dur(dayMin(S.days[k]))}`,()=>restoreDay(k,prev))}return}
@@ -711,6 +740,7 @@ let gh=null;try{gh=JSON.parse(localStorage.getItem(GHK)||'null')}catch(e){}
 let ghBusy=false,ghAgain=false,ghT=null,ghLast=null,ghErr='';
 const ghSave=()=>{try{gh?localStorage.setItem(GHK,JSON.stringify(gh)):localStorage.removeItem(GHK)}catch(e){}};
 async function ghReq(path,opt={}){const r=await fetch(GA+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+gh.token,...(opt.body?{'Content-Type':'application/json'}:{})}});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
+
 const ghPayload=()=>JSON.stringify({app:'arbeitszeit',v:2,saved:new Date().toISOString(),settings:st(),setU:S.setU||0,days:S.days,tomb:S.tomb||{}});
 async function ghFind(){for(let pg=1;pg<=5;pg++){const l=await ghReq('/gists?per_page=100&page='+pg);const g=l.find(x=>x.files&&x.files[GF]);if(g)return g.id;if(l.length<100)break}
  const g=await ghReq('/gists',{method:'POST',body:JSON.stringify({description:'Arbeitszeit-App – Daten (nicht löschen)',public:false,files:{[GF]:{content:ghPayload()}}})});return g.id}
@@ -728,7 +758,8 @@ async function ghSync(){if(!STANDALONE||!gh||!gh.token)return;if(ghBusy){ghAgain
   const f=g.files&&g.files[GF];let R={};if(f){let txt=f.content;if(f.truncated&&f.raw_url)txt=await (await fetch(f.raw_url,{cache:'no-store'})).text();try{R=JSON.parse(txt||'{}')||{}}catch(e){R={}}}
   const{push,pull}=ghMerge(R);
   if(pull){ver++;C=null;saveLocal();render()}
-  if(push||!f)await ghReq('/gists/'+gh.id,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:ghPayload()}}})});
+  const oldIcs=!!(g.files&&g.files['arbeitszeit.ics']);
+  if(push||!f||oldIcs)await ghReq('/gists/'+gh.id,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:ghPayload()},...(oldIcs?{'arbeitszeit.ics':null}:{})}})});
   ghLast=new Date();ghErr='';setSync('ok')}
  catch(e){ghErr=e.status===401?'Token ungültig oder abgelaufen':(e.status===403||e.status===429)?'GitHub-Limit erreicht – später erneut':'Keine Verbindung – lokal gespeichert';setSync(e.status===401?'err':'off')}
  finally{ghBusy=false;if(view==='einstellungen'&&!$('#v-einstellungen').contains(D.activeElement))rSet();if(ghAgain){ghAgain=false;ghSync()}}}
