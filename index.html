@@ -132,9 +132,8 @@ body.nofab .fab{display:none}
 .mc .hd{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--soft)}
 .mc .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--card);color:var(--ink);box-shadow:var(--sh)}
 .mc .ic svg{width:22px;height:22px}
-.mc.lk .hd{background:var(--ink);color:var(--bg)}.mc.lk .ic{background:var(--yel);color:var(--on);box-shadow:none}.mc.lk .hd .x span{color:inherit;opacity:.7}
+.mc.lk .hd{background:var(--yelsoft)}.mc.lk .hd .ic{background:var(--yel);color:var(--on);box-shadow:none}
 .mc .x{flex:1;min-width:0}.mc .x b{display:block;font-size:17px;font-weight:800}.mc .x span{display:block;font-size:13.5px;color:var(--mut);font-weight:600;margin-top:2px}
-.mc.lk .hd .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
 .mc .sec{padding:16px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .mc .sec h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:800}
 .mc .doc{display:flex;align-items:center;gap:12px}
@@ -160,6 +159,9 @@ body.nofab .fab{display:none}
 /* calendar */
 .calhead{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .calhead h1{flex:1;font-size:clamp(24px,6vw,40px)}
+.mclosed{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;color:var(--mut);letter-spacing:0;margin-top:4px}
+.mclosed svg{width:16px;height:16px;stroke-width:2.6;color:var(--good)}
+.brandm img,nav.side .brand img{width:26px;height:26px;border-radius:7px;display:block;flex:none}nav.side .brand img{width:32px;height:32px;border-radius:9px}
 a.btn{text-decoration:none;color:inherit}
 .iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
 .iconbtn:hover{background:var(--soft)}
@@ -175,7 +177,7 @@ a.btn{text-decoration:none;color:inherit}
 .cd.hol{background:var(--holsoft);border-color:transparent}
 .cd.hol .n{color:var(--hol)}
 .cd .hn{font-size:13px;line-height:1.15;color:var(--hol);font-weight:600;padding-left:3px;display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cd .v{margin-top:auto;font-size:13px;font-weight:700;border-radius:8px;padding:2px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cd .v{margin-top:auto;font-size:13px;font-weight:700;border-radius:8px;padding:2px 1px;display:flex;justify-content:center;align-items:center;white-space:nowrap;overflow:hidden;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .cd .v.a{background:var(--ink);color:var(--bg)}
 .cd .v.p{background:var(--yel);color:var(--on)}
 .cd .v.o{background:transparent;color:var(--open);border:1.5px solid var(--open)}
@@ -307,7 +309,7 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 <body>
 <div class="app">
 <nav class="side" aria-label="Hauptnavigation">
- <div class="brand"><b>◷</b><span>Timco<small>Time. Money. Control.</small></span></div>
+ <div class="brand"><img src="app-icon.png" alt=""><span>Timco<small>Time. Money. Control.</small></span></div>
  <a href="#uebersicht" data-v="uebersicht"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Übersicht</a>
  <a href="#kalender" data-v="kalender"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</a>
  <a href="#statistik" data-v="statistik"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistik</a>
@@ -532,7 +534,7 @@ function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mo
  const open=Object.keys(S.days).filter(k=>k<t&&k>=(s.startDate||'')&&S.days[k].p&&!S.days[k].a).sort().reverse().slice(0,3);
  const mx=Math.max(m.min,p.min,1),mxe=Math.max(m.earn,p.earn,1);
  $('#v-uebersicht').innerHTML=`
- <div class="brandm"><b>◷</b>Timco <span>· Time. Money. Control.</span></div>
+ <div class="brandm"><img src="app-icon.png" alt="">Timco <span>· Time. Money. Control.</span></div>
  <div class="top"><div><h1>${hello}</h1><p class="mut" style="font-weight:600">${longDate(t)}${s.employer?' · '+esc(s.employer):''}</p></div><span data-sync></span></div>
  <div class="grid dash">
   <div class="grid" style="align-content:start">
@@ -591,7 +593,7 @@ function rCal(){const c=compute(),t=c.t,f=parse(cm+'-01'),lead=(f.getDay()+6)%7,
  const ks=Object.keys(S.days).filter(k=>mKey(k)===cm).sort();
  const hols=Object.entries(holidays(+cm.slice(0,4))).filter(([k])=>mKey(k)===cm&&!S.days[k]);
  $('#v-kalender').innerHTML=`
- <div class="calhead"><h1>${mName(cm)}${isLocked(cm)?' '+SEAL(''):''}</h1><button class="iconbtn" id="mPrev" aria-label="Vorheriger Monat"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="btn sm" id="mNow" style="min-height:44px">Heute</button><button class="iconbtn" id="mNext" aria-label="Nächster Monat"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
+ <div class="calhead"><h1>${mName(cm)}${isLocked(cm)?`<span class="mclosed"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Monat abgeschlossen</span>`:''}</h1><button class="iconbtn" id="mPrev" aria-label="Vorheriger Monat"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="btn sm" id="mNow" style="min-height:44px">Heute</button><button class="iconbtn" id="mNext" aria-label="Nächster Monat"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
  <div class="calwrap"><div>
   <div class="cal" id="calGrid">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
   <div class="legend"><span><i style="background:var(--ink)"></i>Gearbeitet (Std.)</span><span><i style="background:var(--yel)"></i>Geplant</span><span><i style="border:1.5px solid var(--open)"></i>Ist-Zeit fehlt</span><span><i style="background:var(--holsoft);border:1px solid var(--hol)"></i>Feiertag</span>${showFer()?'<span><i style="box-shadow:inset 0 4px 0 var(--fer);border:1px solid var(--line)"></i>Schulferien</span>':''}</div>
