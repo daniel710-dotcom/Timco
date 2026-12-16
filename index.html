@@ -152,6 +152,8 @@ a.btn{text-decoration:none;color:inherit}
 /* sheet */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(10,12,16,.45);display:flex;align-items:flex-end;justify-content:center}
 .ov[hidden]{display:none}
+.ov{overscroll-behavior:contain;touch-action:none}
+.ov .sheet{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:92dvh}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.2)}
 @media(min-width:700px){.ov{align-items:center}.sheet{border-radius:24px;max-height:88vh}}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
@@ -685,6 +687,11 @@ function xlsx(){const go2=()=>{try{const X=window.XLSX,wb=X.utils.book_new();X.u
 /* ---------- Tagesdialog ---------- */
 let sk=null,stab='a';
 const canPlan=k=>k>=today()||!!(S.days[k]&&S.days[k].p);
+let lockY=0,locked=false;
+function syncLock(){const on=!$('#ov').hidden||!$('#cov').hidden;if(on===locked)return;locked=on;const b=D.body.style;
+ if(on){lockY=window.scrollY;Object.assign(b,{position:'fixed',top:-lockY+'px',left:'0',right:'0',width:'100%',overflow:'hidden'})}
+ else{Object.assign(b,{position:'',top:'',left:'',right:'',width:'',overflow:''});window.scrollTo(0,lockY)}}
+const lockMO=new MutationObserver(syncLock);lockMO.observe($('#ov'),{attributes:true,attributeFilter:['hidden']});lockMO.observe($('#cov'),{attributes:true,attributeFilter:['hidden']});
 let fromPick=false;
 function openDay(k,tab,fp=false){sk=k;fromPick=fp;const d=S.days[k]||{};stab=tab||(d.a?'a':d.p?'p':k<=today()?'a':'p');if(stab==='p'&&!canPlan(k))stab='a';rSheet();$('#ov').hidden=false;setTimeout(()=>{const f=$('#sheet input');f&&matchMedia('(min-width:700px)').matches&&f.focus()},50)}
 function closeSheet(){$('#ov').hidden=true;sk=null;fromPick=false}
