@@ -49,6 +49,7 @@ main{padding:20px 16px 110px;max-width:1180px;width:100%;margin:0 auto}
 svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:8px;height:56px;padding:0 22px 0 18px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:700;box-shadow:0 8px 24px rgba(16,20,24,.25)}
 .fab svg{width:22px;height:22px}
+body.nofab .fab{display:none}
 @media(min-width:900px){
  .app{grid-template-columns:232px minmax(0,1fr)}
  nav.side{display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;padding:24px 14px;border-right:1px solid var(--line)}
@@ -190,12 +191,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box
 .dg .l{font-size:13px;font-weight:600;color:var(--mut)}
 .dg b{font-size:21px;font-weight:800;letter-spacing:-.01em}
 .dg small{font-size:13px;color:var(--mut);font-weight:600}
-.pz{grid-column:1/-1;margin-top:-4px}
-.pz summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:700;color:var(--mut)}
-.pz summary::-webkit-details-marker{display:none}
-.pz summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 3px}
-.pz[open] summary::after{transform:rotate(-135deg);margin-bottom:-3px}
-.pz .chips{padding:4px 0 2px}
+.chips.one{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:-4px}
+.chips.one .chip{padding:0 2px;white-space:nowrap}
+.ferr{color:var(--bad);font-size:13px;font-weight:600}
+.ferr:empty{display:none}
+input.bad{border-color:var(--bad)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+@supports(-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;text-align:left}input::-webkit-date-and-time-value{text-align:left;margin:0}}
+input[type=date],input[type=time]{min-width:0;max-width:100%}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
@@ -214,7 +217,10 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 .hint{font-size:14px;color:var(--mut);margin:0}
 .rate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px;gap:8px;align-items:end}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
-.toast button{background:none;border:0;color:var(--yel);font-weight:800;min-height:36px}
+.toast{width:min(420px,calc(100% - 32px));justify-content:space-between}
+.toast span{flex:1;min-width:0}
+.toast button{flex:none;-webkit-appearance:none;appearance:none;background:var(--yel);color:#101418;border:0;border-radius:10px;padding:0 14px;min-height:36px;font-weight:800;font-size:14px;line-height:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.toast button[hidden]{display:none}
 .toast[hidden]{display:none}
 @media(min-width:900px){.toast{bottom:32px}}
 .sec{margin-top:22px}
@@ -418,7 +424,7 @@ const chg=(cur,prev)=>{if(!prev&&!cur)return'<span class="chg mut">±0 %</span>'
 /* ---------- Ansichten ---------- */
 let view='uebersicht',cm=mKey(today()),range=6,selM=null;
 const V=['uebersicht','kalender','statistik','einstellungen'];
-function go(){const h=location.hash.slice(1);view=V.includes(h)?h:'uebersicht';$$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+view);$$('a[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render(true);window.scrollTo(0,0)}
+function go(){const h=location.hash.slice(1);view=V.includes(h)?h:'uebersicht';$$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+view);D.body.classList.toggle('nofab',view==='einstellungen');$$('a[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render(true);window.scrollTo(0,0)}
 addEventListener('hashchange',go);
 function render(force){if(view==='uebersicht')rDash();else if(view==='kalender')rCal();else if(view==='statistik')rStats();else if(force||!$('#v-einstellungen').contains(D.activeElement))rSet()}
 function renderNonSettings(){if(view!=='einstellungen')render()}
@@ -434,8 +440,8 @@ function dayRow(k,c,{tab=''}={}){const d=S.days[k]||{},dt=parse(k),h=holAt(k);
 function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mon(c,c.cm),pm=addMonths(c.cm,-1),p=mon(c,pm);
  const d0=new Date(),hello=d0.getHours()<11?'Guten Morgen':d0.getHours()<18?'Hallo':'Guten Abend';
  let hero;
- if(td.a)hero=`<div class="l mut" style="font-weight:600">Heute gearbeitet</div><div class="big num">${dur(c.tMin)}</div><div class="row mut" style="font-weight:600">${td.a.s}–${td.a.e} Uhr · ${money(c.tEarn)} verdient</div><div class="row"><button class="btn dan" data-delday="${t}" data-part="a">Löschen</button><button class="btn" data-day="${t}" data-tab="a">Bearbeiten</button></div>`;
- else if(td.p)hero=`<div class="l mut" style="font-weight:600">Heute geplant</div><div class="big num">${td.p.s}–${td.p.e}</div><div class="mut" style="font-weight:600">${dur(planMin(td))} geplant${td.p.n?' · '+esc(td.p.n):''}</div><div class="row"><button class="btn dan" data-delday="${t}" data-part="p">Löschen</button><button class="btn pri" data-day="${t}" data-tab="a">Ist-Zeit eintragen</button><button class="btn" data-copyplan="${t}">Wie geplant gearbeitet</button></div>`;
+ if(td.a)hero=`<div class="l mut" style="font-weight:600">Heute gearbeitet</div><div class="big num">${dur(c.tMin)}</div><div class="row mut" style="font-weight:600">${td.a.s}–${td.a.e} Uhr · ${money(c.tEarn)} verdient</div><div class="row"><button class="btn" data-day="${t}" data-tab="a">Bearbeiten</button><button class="btn dan" data-delday="${t}" data-part="a">Löschen</button></div>`;
+ else if(td.p)hero=`<div class="l mut" style="font-weight:600">Heute geplant</div><div class="big num">${td.p.s}–${td.p.e}</div><div class="mut" style="font-weight:600">${dur(planMin(td))} geplant${td.p.n?' · '+esc(td.p.n):''}</div><div class="row"><button class="btn pri" data-day="${t}" data-tab="a">Ist-Zeit eintragen</button><button class="btn" data-copyplan="${t}">Wie geplant gearbeitet</button><button class="btn dan" data-delday="${t}" data-part="p">Löschen</button></div>`;
  else hero=`<div class="l mut" style="font-weight:600">Heute</div><div class="big">Kein Dienst geplant</div><div class="row"><button class="btn pri" data-day="${t}" data-tab="a">Arbeitszeit eintragen</button><button class="btn" data-day="${t}" data-tab="p">Planen</button></div>`;
  const up=Object.keys(S.days).filter(k=>k>=t&&S.days[k].p&&!S.days[k].a).sort().slice(0,5);
  const open=Object.keys(S.days).filter(k=>k<t&&k>=(s.startDate||'')&&S.days[k].p&&!S.days[k].a).sort().reverse().slice(0,3);
@@ -675,21 +681,22 @@ function xlsx(){const go2=()=>{try{const X=window.XLSX,wb=X.utils.book_new();X.u
 
 /* ---------- Tagesdialog ---------- */
 let sk=null,stab='a';
-function openDay(k,tab){sk=k;const d=S.days[k]||{};stab=tab||(d.a?'a':d.p?'p':k<=today()?'a':'p');rSheet();$('#ov').hidden=false;setTimeout(()=>{const f=$('#sheet input');f&&matchMedia('(min-width:700px)').matches&&f.focus()},50)}
+const canPlan=k=>k>=today()||!!(S.days[k]&&S.days[k].p);
+function openDay(k,tab){sk=k;const d=S.days[k]||{};stab=tab||(d.a?'a':d.p?'p':k<=today()?'a':'p');if(stab==='p'&&!canPlan(k))stab='a';rSheet();$('#ov').hidden=false;setTimeout(()=>{const f=$('#sheet input');f&&matchMedia('(min-width:700px)').matches&&f.focus()},50)}
 function closeSheet(){$('#ov').hidden=true;sk=null}
 function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),c=compute(),s=st(),T=stab==='a';
  const f=T?(d.a||(d.p?{s:'',e:'',b:d.p.b||0}:{s:'',e:'',b:0})):(d.p||{s:s.defStart,e:s.defEnd,b:s.defPause||0,n:''});
  $('#sheet').innerHTML=`<div class="grab"></div>
  <div class="sh"><div><h2 id="shTitle">${midDate(k)}</h2><div class="row" style="margin-top:6px;gap:6px">${h?`<span class="tag h">Feiertag: ${esc(h)}</span>`:''}${d.a?'<span class="tag a">erfasst</span>':d.p?(k<today()?'<span class="tag o">Ist-Zeit fehlt</span>':'<span class="tag p">geplant</span>'):''}</div></div><button class="iconbtn" id="shX" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
  <div class="summary"><div><span class="mut">Geplant</span><b class="num">${d.p?`${d.p.s}–${d.p.e}`:'–'}</b><span class="mut num">${d.p?dur(planMin(d)):''}</span></div><div><span class="mut">Tatsächlich</span><b class="num">${d.a?`${d.a.s}–${d.a.e}`:'–'}</b><span class="mut num">${d.a?dur(dayMin(d))+' · '+money(c.dayEarn[k]||0):''}</span></div></div>
- <div class="seg" style="margin-top:14px" role="group" aria-label="Art"><button data-st="p" aria-pressed="${!T}">Geplant</button><button data-st="a" aria-pressed="${T}">Tatsächlich</button></div>
+ <div class="seg" style="margin-top:14px" role="group" aria-label="Art"><button data-st="p" aria-pressed="${!T}"${canPlan(k)?'':' disabled title="Vergangene Tage können nicht geplant werden"'}>Geplant</button><button data-st="a" aria-pressed="${T}">Tatsächlich</button></div>${canPlan(k)?'':'<p class="hint" style="margin-top:6px">Für vergangene Tage kannst du nur die tatsächliche Zeit eintragen.</p>'}
  <form id="dayForm" novalidate>
  <div class="fs">
-  <label class="fl">Beginn<span class="inrow"><input type="time" id="fS" value="${esc(f.s)}" required>${T?'<button type="button" class="chip" data-now="fS">Jetzt</button>':''}</span></label>
-  <label class="fl">Ende<span class="inrow"><input type="time" id="fE" value="${esc(f.e)}" required>${T?'<button type="button" class="chip" data-now="fE">Jetzt</button>':''}</span></label>
+  <label class="fl">Beginn<span class="inrow"><input type="time" id="fS" value="${esc(f.s)}" required>${T?'<button type="button" class="chip" data-now="fS">Jetzt</button>':''}</span><small class="ferr" id="fSErr"></small></label>
+  <label class="fl">Ende<span class="inrow"><input type="time" id="fE" value="${esc(f.e)}" required>${T?'<button type="button" class="chip" data-now="fE">Jetzt</button>':''}</span><small class="ferr" id="fEErr"></small></label>
   ${T&&d.p?`<button type="button" class="btn sm" id="fCopy" style="grid-column:1/-1;justify-self:start;margin-top:-4px">↳ Geplante Zeit übernehmen (${d.p.s}–${d.p.e})</button>`:''}
   <label class="fl full">Pause in Minuten${T?'':' (optional)'}<input type="number" id="fB" min="0" step="1" inputmode="numeric" value="${esc(f.b||0)}"></label>
-  <details class="pz"><summary>Pause schnell auswählen</summary><div class="chips">${[0,15,30,45,60].map(v=>`<button type="button" class="chip" data-pause="${v}" aria-pressed="${+(f.b||0)===v}">${v} min</button>`).join('')}</div></details>
+  <div class="chips one">${[0,15,30,45,60].map(v=>`<button type="button" class="chip" data-pause="${v}" aria-pressed="${+(f.b||0)===v}">${v} min</button>`).join('')}</div>
   <label class="fl full">Notiz (optional)<textarea id="fN" maxlength="500">${esc(f.n||'')}</textarea></label>
   ${T?'':`<label class="fl full"><span class="row" style="gap:8px"><input type="checkbox" id="fRep" style="width:22px;min-height:22px"> Wöchentlich wiederholen bis</span><input type="date" id="fRepTo" value="${addDays(k,28)}" min="${addDays(k,7)}" disabled></label>`}
  </div>
@@ -697,7 +704,8 @@ function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),c=compute(),s=st(),T=sta
  <div class="acts">${(T?d.a:d.p)?'<button type="button" class="btn dan" id="fDel">Löschen</button>':''}<button type="submit" class="btn pri" style="flex:2">${T?'Arbeitszeit speichern':'Plan speichern'}</button></div>
  </form>`;
  const upd=()=>{const s1=$('#fS').value,e1=$('#fE').value,b=parseInt($('#fB').value)||0,mn=span(s1,e1,b);$$('[data-pause]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.pause===b));
-  if(!s1||!e1){$('#fRes').innerHTML=`<span class="mut">Beginn und Ende eingeben</span>`;return}
+  for(const[i,v]of[['fS',s1],['fE',e1]])if(v){$('#'+i).classList.toggle('bad',false);$('#'+i+'Err').textContent=''}
+  if(!s1||!e1){$('#fRes').style.display='none';return}$('#fRes').style.display='';
   const ov=toMin(e1)<toMin(s1);const fixed=st().model==='fixed';
   $('#fRes').innerHTML=`<span><span class="mut" style="font-weight:600">${T?'Tatsächlich gearbeitet':'Geplante Arbeitszeit'}</span><br><b class="num">${dur(Math.max(0,mn))}</b>${ov?' <span class="mut">(über Mitternacht)</span>':''}</span>${fixed?'':`<span style="text-align:right"><span class="mut" style="font-weight:600">${T?'Verdienst':'Voraussichtlich'}</span><br><b class="num">${money(Math.max(0,mn)/60*rateAt(k))}</b></span>`}`};
  upd();
@@ -710,7 +718,7 @@ function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),c=compute(),s=st(),T=sta
  const cp=$('#fCopy');if(cp)cp.onclick=()=>{$('#fS').value=d.p.s;$('#fE').value=d.p.e;$('#fB').value=d.p.b||0;upd()};
  const del=$('#fDel');if(del)del.onclick=()=>{const prev=setDay(k,stab,null);closeSheet();toast(T?'Ist-Zeit gelöscht':'Plan gelöscht',()=>restoreDay(k,prev))};
  $('#dayForm').onsubmit=e=>{e.preventDefault();const s1=$('#fS').value,e1=$('#fE').value,b=Math.max(0,parseInt($('#fB').value)||0),n=$('#fN').value.trim();
-  if(!s1||!e1){$('#fErr').textContent='Bitte Beginn und Ende angeben.';return}
+  if(!s1||!e1){let first=null;for(const[i,v,t]of[['fS',s1,'Bitte Beginn angeben'],['fE',e1,'Bitte Ende angeben']])if(!v){$('#'+i).classList.add('bad');$('#'+i+'Err').textContent=t;first=first||$('#'+i)}first.scrollIntoView({block:'center',behavior:'smooth'});first.focus();return}
   const mn=span(s1,e1,b);if(mn<=0){$('#fErr').textContent=toMin(s1)===toMin(e1)?'Beginn und Ende sind gleich.':'Die Pause ist länger als die Arbeitszeit.';return}
   if(mn>24*60){$('#fErr').textContent='Mehr als 24 Stunden sind nicht möglich.';return}
   const val={s:s1,e:e1,b,n};const prev=setDay(k,stab,val);
