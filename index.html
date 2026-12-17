@@ -345,7 +345,7 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 .sec{margin-top:22px}
 .sec>h2{margin-bottom:12px}
 .empty{padding:18px;text-align:center;color:var(--mut);font-size:15px}
-@media(prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}[data-view].vr{animation:vin-r .28s cubic-bezier(.2,.8,.2,1)}[data-view].vl{animation:vin-l .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin-r{from{opacity:0;transform:translateX(18px)}}@keyframes vin-l{from{opacity:0;transform:translateX(-18px)}}}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 @media(max-width:600px){table{font-size:14px}.card{padding:16px}}
 </style>
 </head>
@@ -613,9 +613,12 @@ const chg=(cur,prev)=>{if(!prev&&!cur)return'<span class="chg mut">±0 %</span>'
 let view='uebersicht',cm=mKey(today()),range=6,selM=null;
 const V=['uebersicht','kalender','statistik','einstellungen'];
 function cfFade(el){const m=el.scrollWidth-el.clientWidth,w=el.parentElement;w.classList.toggle('fl',el.scrollLeft>2);w.classList.toggle('fr',el.scrollLeft<m-2)}
-let prevView=null;
-function go(){const h=location.hash.slice(1);view=V.includes(h)?h:'uebersicht';$$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+view);D.body.classList.toggle('nofab',view==='einstellungen');$$('a[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render(true);window.scrollTo(0,0);if(prevView&&prevView!==view){const sec=$('#v-'+view),dir=V.indexOf(view)>V.indexOf(prevView)?'vr':'vl';sec.classList.remove('vr','vl');void sec.offsetWidth;sec.classList.add(dir);sec.addEventListener('animationend',()=>sec.classList.remove('vr','vl'),{once:true})}prevView=view}
+function go(){const h=location.hash.slice(1);view=V.includes(h)?h:'uebersicht';$$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+view);D.body.classList.toggle('nofab',view==='einstellungen');$$('a[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render(true);window.scrollTo(0,0);}
 addEventListener('hashchange',go);
+{let sx=0,sy=0,st=0,ok=false;
+const skip=t=>!t||t.closest('input,textarea,select,.cfil,.scroll,.sheet,#ov,#cov,.tabbar,nav.side,svg.chart,[data-noswipe]');
+D.addEventListener('touchstart',e=>{ok=false;if(e.touches.length!==1)return;const t=e.touches[0];if(t.clientX<24||t.clientX>innerWidth-24||skip(e.target))return;if(!$('#ov').hidden||!$('#cov').hidden)return;if(matchMedia('(min-width:900px)').matches)return;sx=t.clientX;sy=t.clientY;st=Date.now();ok=true},{passive:true});
+D.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8)return;if(getSelection&&String(getSelection()).length)return;const i=V.indexOf(view)+(dx<0?1:-1);if(i<0||i>=V.length)return;location.hash=V[i]},{passive:true});}
 function render(force){if(view==='uebersicht')rDash();else if(view==='kalender')rCal();else if(view==='statistik')rStats();else if(force||!$('#v-einstellungen').contains(D.activeElement))rSet()}
 function renderNonSettings(){if(view!=='einstellungen')render()}
 
