@@ -51,9 +51,10 @@ main{padding:20px 16px 110px;max-width:1180px;width:100%;margin:0 auto;overflow-
 .tabbar a,nav.side a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px;border-radius:12px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600}
 .tabbar a[aria-current],nav.side a[aria-current]{color:var(--ink)}
 .tabbar a{position:relative;-webkit-tap-highlight-color:transparent;transition:color .2s}
-.tabbar a::before{content:'';position:absolute;top:6px;left:50%;width:44px;height:28px;margin-left:-22px;border-radius:99px;background:var(--yel);transform:scaleX(.3);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.25,1.15),opacity .18s}
-.tabbar a[aria-current]::before{transform:none;opacity:1}
-@media(prefers-reduced-motion:reduce){.tabbar a::before,.tabbar a svg{transition:none}}
+.tabbar .tind{position:absolute;top:12px;left:calc(6px + (100% - 12px) / 4 * (var(--ti,0) + .5) - 22px);width:44px;height:28px;border-radius:99px;background:var(--yel);pointer-events:none;transition:left .42s cubic-bezier(.22,1,.36,1)}
+.tabbar.drag .tind{transition:none}
+.tabbar.drag a svg{color:inherit!important}
+@media(prefers-reduced-motion:reduce){.tabbar .tind,.tabbar a svg{transition:none}}
 .tabbar a svg{position:relative;transition:color .2s,transform .15s}
 .tabbar a[aria-current] svg{color:var(--on)}
 .tabbar a:active svg{transform:scale(.88)}
@@ -101,6 +102,15 @@ body.nofab .fab{display:none}
 .mj .slab .s{font-size:13.5px;font-weight:700;opacity:.75;margin-top:2px}
 .mj .slab .v{font-size:clamp(32px,6vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
 .mj.over .slab{background:var(--bad);color:#fff}
+.mjv{font-weight:800;font-size:15px}.mjv .mut{font-weight:600}
+.mcg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcb{border-radius:14px;padding:14px 16px;min-width:0}
+@media(max-width:380px){.mcg{grid-template-columns:1fr}}
+.mcb .l{font-size:14px;font-weight:700}
+.mcb{container-type:inline-size}.mcb .v{font-size:clamp(18px,min(6.6vw,17cqw),40px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:2px;white-space:nowrap}.mcb .v .u{font-size:.58em;letter-spacing:0}
+.mcb{background:var(--soft)}.mcb .l{color:var(--mut)}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g3 .tile{padding:12px}.g3 .tile .v{font-size:clamp(18px,5.4vw,26px)}.g3 .tile .s{font-size:13px}
 .prog{position:relative;height:16px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 8px}
 .prog .f{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--ink);max-width:100%}
 .prog .pf{position:absolute;top:0;bottom:0;border-radius:99px;background:repeating-linear-gradient(45deg,var(--bar) 0 5px,transparent 5px 9px)}
@@ -367,6 +377,7 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 </main>
 </div>
 <nav class="tabbar" aria-label="Navigation">
+ <span class="tind" aria-hidden="true"></span>
  <a href="#uebersicht" data-v="uebersicht"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Übersicht</a>
  <a href="#kalender" data-v="kalender"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</a>
  <a href="#statistik" data-v="statistik"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistik</a>
@@ -613,7 +624,7 @@ const chg=(cur,prev)=>{if(!prev&&!cur)return'<span class="chg mut">±0 %</span>'
 let view='uebersicht',cm=mKey(today()),range=6,selM=null;
 const V=['uebersicht','kalender','statistik','einstellungen'];
 function cfFade(el){const m=el.scrollWidth-el.clientWidth,w=el.parentElement;w.classList.toggle('fl',el.scrollLeft>2);w.classList.toggle('fr',el.scrollLeft<m-2)}
-function go(){const h=location.hash.slice(1);view=V.includes(h)?h:'uebersicht';$$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+view);D.body.classList.toggle('nofab',view==='einstellungen');$$('a[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render(true);window.scrollTo(0,0);}
+function go(){const h=location.hash.slice(1);view=V.includes(h)?h:'uebersicht';{const tb=$('.tabbar');if(tb){tb.classList.remove('drag');tb.style.setProperty('--ti',V.indexOf(view))}}$$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+view);D.body.classList.toggle('nofab',view==='einstellungen');$$('a[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render(true);window.scrollTo(0,0);}
 addEventListener('hashchange',go);
 {let sx=0,sy=0,st=0,ok=false,drag=false,sec=null,nb=null,nbDir=0,busy=false,W=0;
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -622,12 +633,13 @@ const skip=t=>!t||t.closest('input,textarea,select,.cfil,.scroll,.sheet,#ov,#cov
 const EASE='cubic-bezier(.22,1,.36,1)';
 const clr=el=>{if(!el)return;['position','top','left','width','transform','transition','pointerEvents','willChange','opacity'].forEach(k=>el.style[k]='')};
 const dropNb=()=>{if(nb){clr(nb);nb.hidden=true;nb=null;nbDir=0}};
-const prep=dir=>{const i=V.indexOf(view)+dir;if(i<0||i>=V.length){dropNb();return null}const n=$('#v-'+V[i]);if(nb===n)return n;dropNb();try{RN[V[i]]()}catch(e){}n.hidden=false;Object.assign(n.style,{position:'absolute',top:(sec.offsetTop+scrollY)+'px',left:sec.offsetLeft+'px',width:sec.offsetWidth+'px',pointerEvents:'none',willChange:'transform'});nb=n;nbDir=dir;return n};
-const place=dx=>{sec.style.transform=`translateX(${dx}px)`;if(nb)nb.style.transform=`translateX(${nbDir*W+dx}px)`};
+const prep=dir=>{const i=V.indexOf(view)+dir;if(i<0||i>=V.length){dropNb();return null}const n=$('#v-'+V[i]);if(nb===n)return n;dropNb();try{RN[V[i]]()}catch(e){}const g={position:'absolute',top:(sec.offsetTop+scrollY)+'px',left:sec.offsetLeft+'px',width:sec.offsetWidth+'px',pointerEvents:'none',willChange:'transform',transform:`translateX(${dir*W}px)`};Object.assign(n.style,g);n.hidden=false;nb=n;nbDir=dir;return n};
+const TB=()=>$('.tabbar');const ind=(v,live)=>{const tb=TB();if(!tb)return;tb.classList.toggle('drag',!!live);tb.style.setProperty('--ti',v)};
+const place=dx=>{sec.style.transform=`translateX(${dx}px)`;if(nb)nb.style.transform=`translateX(${nbDir*W+dx}px)`;const ci=V.indexOf(view);ind(nb?ci+Math.min(1,Math.abs(dx)/W)*nbDir:ci,true)};
 D.addEventListener('touchstart',e=>{ok=false;drag=false;if(busy||e.touches.length!==1)return;const t=e.touches[0];if(t.clientX<24||t.clientX>innerWidth-24||skip(e.target))return;if(!$('#ov').hidden||!$('#cov').hidden)return;if(matchMedia('(min-width:900px)').matches)return;sx=t.clientX;sy=t.clientY;st=Date.now();sec=$('#v-'+view);ok=true},{passive:true});
 D.addEventListener('touchmove',e=>{if(!ok)return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!drag){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){ok=false;return}if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5){if(RM()){drag=true;return}drag=true;W=sec.offsetWidth+40;$('#main').style.position='relative';sec.style.willChange='transform';sec.style.transition=''}else return}
  if(RM())return;const dir=dx<0?1:-1,n=prep(dir);place(n?dx:dx*.18)},{passive:true});
-const back=()=>{if(!sec)return;const o=sec,n=nb;busy=true;const tr=`transform .38s ${EASE}`;o.style.transition=tr;if(n)n.style.transition=tr;place(0);setTimeout(()=>{clr(o);dropNb();busy=false},400)};
+const back=()=>{if(!sec)return;const o=sec,n=nb;busy=true;ind(V.indexOf(view),false);const tr=`transform .38s ${EASE}`;o.style.transition=tr;if(n)n.style.transition=tr;place(0);setTimeout(()=>{clr(o);dropNb();busy=false},400)};
 D.addEventListener('touchcancel',()=>{if(ok&&drag)back();ok=drag=false},{passive:true});
 D.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy,ms=Date.now()-st,v=Math.abs(dx)/Math.max(ms,1);
  const dir=dx<0?1:-1,i=V.indexOf(view)+dir,can=i>=0&&i<V.length;
@@ -635,7 +647,7 @@ D.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouche
  if(!commit){if(drag)back();drag=false;return}
  drag=false;const finish=()=>{clr(sec);dropNb();history.pushState(null,'','#'+V[i]);go();busy=false};
  if(RM()||!nb||nbDir!==dir){finish();return}
- busy=true;const o=sec,n=nb,rest=Math.abs(-dir*W-dx),dur=Math.max(.22,Math.min(.42,rest/Math.max(v,.9)/1000));const tr=`transform ${dur}s ${EASE}`;o.style.transition=tr;n.style.transition=tr;o.style.transform=`translateX(${-dir*W}px)`;n.style.transform='translateX(0px)';
+ busy=true;const o=sec,n=nb,rest=Math.abs(-dir*W-dx),dur=Math.max(.22,Math.min(.42,rest/Math.max(v,.9)/1000));const tr=`transform ${dur}s ${EASE}`;o.style.transition=tr;n.style.transition=tr;o.style.transform=`translateX(${-dir*W}px)`;n.style.transform='translateX(0px)';ind(i,false);
  setTimeout(()=>{o.hidden=true;nb=null;clr(n);clr(o);history.pushState(null,'','#'+V[i]);go();busy=false},dur*1000+20)},{passive:true});}
 function render(force){if(view==='uebersicht')rDash();else if(view==='kalender')rCal();else if(view==='statistik')rStats();else if(force||!$('#v-einstellungen').contains(D.activeElement))rSet()}
 function renderNonSettings(){if(view!=='einstellungen')render()}
@@ -665,15 +677,15 @@ function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mo
  <div class="grid dash">
   <div class="grid" style="align-content:start">
    <div class="card hero">${h?`<span class="tag h" style="align-self:flex-start">Feiertag: ${esc(h)}</span>`:''}${hero}</div>
-   ${s.minijob?mjCard(c):''}
+   ${monCard(c,m)}
   </div>
   <div class="grid" style="align-content:start">
-   <div class="grid g2">
-    <div class="card tile"><div class="l">${MON[+c.cm.slice(5)-1]}</div><div class="v num">${hrs(m.min)}</div><div class="s num">${money(m.earn)}</div></div>
+   <div class="grid g3">
     <div class="card tile"><div class="l">Diese Woche</div><div class="v num">${hrs(c.wMin)}</div><div class="s num">${money(c.wEarn)}</div></div>
     <div class="card tile"><div class="l">Vormonat</div><div class="v num">${hrs(p.min)}</div><div class="s num">${money(p.earn)}</div></div>
     <div class="card tile"><div class="l">Gesamt</div><div class="v num">${hrs(c.totMin)}</div><div class="s num">${money(c.totEarn)}</div></div>
    </div>
+   ${s.minijob?mjCard(c):''}
    <div class="card"><div class="row sp" style="margin-bottom:6px"><h2 style="margin:0">Nächste Arbeitstage</h2><button class="btn sm ghost" data-day="${addDays(t,1)}" data-tab="p">+ Planen</button></div>
     <div class="list">${up.length?up.map(k=>dayRow(k,c)).join(''):'<div class="empty">Noch keine Arbeitstage geplant. Tippe im Kalender auf einen Tag, um ihn zu planen.</div>'}</div>
     ${open.length?`<h2 style="margin:16px 0 6px;font-size:16px">Ist-Zeit fehlt</h2><div class="list">${open.map(k=>dayRow(k,c,{tab:'a'})).join('')}</div>`:''}
@@ -690,6 +702,9 @@ function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mo
  $$('[data-sync]').forEach(paintSync)}
 
 function tenure(k){const a=parse(k),b=parse(today());if(a>b)return'Beginnt am '+a.getDate()+'. '+MON[a.getMonth()]+' '+a.getFullYear()+'.';let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;const y=Math.floor(m/12),r=m%12,P=[];if(y)P.push(y+(y===1?' Jahr':' Jahren'));if(r)P.push(r+(r===1?' Monat':' Monaten'));return'Du arbeitest dort seit '+(P.length?P.join(' und '):'weniger als einem Monat')+'.'}
+function monCard(c,m){const days=Object.keys(S.days).filter(k=>k.slice(0,7)===c.cm&&S.days[k].a).length;
+ return`<div class="card monc"><div class="row sp" style="margin-bottom:12px"><h2 style="margin:0">${MON[+c.cm.slice(5)-1]} ${c.cm.slice(0,4)}</h2><span class="mut" style="font-weight:600">${days} ${days===1?'Arbeitstag':'Arbeitstage'}</span></div>
+ <div class="mcg"><div class="mcb e"><div class="l">Verdient</div><div class="v num">${money(m.earn)}</div></div><div class="mcb h"><div class="l">Gearbeitet</div><div class="v num">${Math.floor(Math.round(m.min)/60)} h${Math.round(m.min)%60?` <span class="u">${Math.round(m.min)%60} min</span>`:""}</div></div></div></div>`}
 function mjCard(c){const j=minijob(c,c.cm),cls=j.p>=100?'o':j.p>=80?'w':'';
  const fcW=Math.min(100,j.lim?j.fc/j.lim*100:0);
  let al='';
@@ -699,12 +714,11 @@ function mjCard(c){const j=minijob(c,c.cm),cls=j.p>=100?'o':j.p>=80?'w':'';
  else if(j.p>=80)al=`<div class="alert w">80 % der Verdienstgrenze erreicht.</div>`;
  if(j.p<100&&j.fc>j.lim)al+=`<div class="alert o">Prognose: Mit den geplanten Schichten überschreitest du die Grenze um ${money(j.fc-j.lim)}.</div>`;
  const y=+c.cm.slice(0,4);const note=y>MILO_LAST_YEAR&&st().milo?.[y]==null?`<div class="alert i">Für ${y} ist noch kein gesetzlicher Mindestlohn hinterlegt – es wird der letzte bekannte Wert verwendet. Bitte in den Einstellungen prüfen.</div>`:'';
- return`<div class="card mj ${j.p>100?'over':''}"><h2>Minijob-Grenze ${MON[+c.cm.slice(5)-1]}</h2>
- <div class="slab"><div class="l">Bereits verdient</div><div class="v num">${money(j.earned)}</div></div>
+ return`<div class="card mj ${j.p>100?'over':''}"><div class="row sp" style="margin-bottom:8px"><h2 style="margin:0">Minijob-Grenze</h2><span class="mjv num">${money(j.earned)} <span class="mut">von ${money(j.lim)}</span></span></div>
  <div class="prog ${cls}" role="progressbar" aria-valuenow="${Math.round(j.p)}" aria-valuemin="0" aria-valuemax="100" aria-label="Verdienstgrenze ausgeschöpft">
   <div class="pf" style="left:0;width:${fcW}%"></div><div class="f" style="width:${Math.min(100,j.p)}%"></div>
   ${[80,90].map(v=>`<div class="tk" style="left:${v}%"></div>`).join('')}</div>
- <div class="pl num"><span>Verdienstgrenze <b>${money(j.lim)}</b></span><b>${pct(j.p)}</b></div><div class="pl num" style="margin-top:2px">${j.left>=0?`<span>Noch verfügbar <b>${money(j.left)}</b></span>`:`<b style="color:var(--bad)">Überschritten um ${money(-j.left)}</b>`}</div>${al}${note}
+ <div class="pl num">${j.left>=0?`<span>Noch verfügbar <b>${money(j.left)}</b></span>`:`<b style="color:var(--bad)">Überschritten um ${money(-j.left)}</b>`}<b>${pct(j.p)}</b></div>${al}${note}
  <details class="more" id="mjMore"${mjOpen?' open':''}><summary>Details</summary><dl class="kv num"><dt>Verdienstgrenze</dt><dd>${money(j.lim)}</dd><dt>Bisher verdient</dt><dd>${money(j.earned)}</dd><dt>Noch verfügbar</dt><dd>${money(Math.max(0,j.left))}</dd><dt>Ausgeschöpft</dt><dd>${pct(j.p)}</dd><dt>Prognose Monatsende</dt><dd>${money(j.fc)}</dd><dt>Jahr ${c.cm.slice(0,4)}</dt><dd>${money(j.ye)} / ${money(j.yl)}</dd></dl>
  <p class="hint" style="margin-top:10px">Grenze = Mindestlohn ${dec(j.milo)} € × 130 h ÷ 3, aufgerundet. Striche im Balken: 80 % und 90 %. Schraffiert: Prognose inkl. geplanter Schichten.</p></details></div>`}
 let mjOpen=false;
@@ -756,7 +770,7 @@ function rStats(){const c=compute(),S6=series(c,range),pm=addMonths(c.cm,-1),m=m
   <div class="card tile"><div class="l">Stunden ${MON[+c.cm.slice(5)-1]}</div><div class="v num">${hrs(m.min)}</div><div class="s">${chg(m.min,p.min)} vs. ${MON[+pm.slice(5)-1]} (${hrs(p.min)})</div></div>
   <div class="card tile"><div class="l">Verdienst ${MON[+c.cm.slice(5)-1]}</div><div class="v num">${money(m.earn)}</div><div class="s">${chg(m.earn,p.earn)} vs. ${MON[+pm.slice(5)-1]} (${money(p.earn)})</div></div>
   <div class="card tile"><div class="l">Überstundenkonto</div><div class="v num" style="color:${kon<0?'var(--bad)':kon>0?'var(--good)':'inherit'}">${dur(kon)}</div><div class="s">Diesen Monat ${dur(m.ot)}</div></div>
-  <div class="card tile"><div class="l">Ø pro Monat mit Einträgen</div><div class="v num">${hrs(avgH)}</div><div class="s num">${money(avgE)} · ${dur(avgO)} Überstd.</div></div>
+  <div class="card tile"><div class="l">Ø pro Monat mit Einträgen</div><div class="v num">${hrs(avgH)}</div><div class="s num">${money(avgE)}</div></div>
  </div>
  <div class="card" id="det" style="margin-top:14px"></div>
  <div class="grid" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))">
