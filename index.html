@@ -50,7 +50,13 @@ main{padding:20px 16px 110px;max-width:1180px;width:100%;margin:0 auto}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tabbar a,nav.side a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px;border-radius:12px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600}
 .tabbar a[aria-current],nav.side a[aria-current]{color:var(--ink)}
-.tabbar a[aria-current] svg{background:var(--yel);color:var(--on)}
+.tabbar a{position:relative;-webkit-tap-highlight-color:transparent;transition:color .2s}
+.tabbar a::before{content:'';position:absolute;top:6px;left:50%;width:44px;height:28px;margin-left:-22px;border-radius:99px;background:var(--yel);transform:scaleX(.3);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.25,1.15),opacity .18s}
+.tabbar a[aria-current]::before{transform:none;opacity:1}
+@media(prefers-reduced-motion:reduce){.tabbar a::before,.tabbar a svg{transition:none}}
+.tabbar a svg{position:relative;transition:color .2s,transform .15s}
+.tabbar a[aria-current] svg{color:var(--on)}
+.tabbar a:active svg{transform:scale(.88)}
 .tabbar svg{width:44px;height:28px;padding:4px 10px;border-radius:99px}
 svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:8px;height:56px;padding:0 22px 0 18px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:700;box-shadow:0 8px 24px rgba(16,20,24,.25)}
@@ -259,6 +265,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box
 .cfil button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cfil button small{font-size:12px;font-weight:800;opacity:.6}
 .cfil button[disabled]{opacity:.4}
+.cfw{position:relative;margin:-4px 0 12px}.cfw .cfil{margin:0}
+.cfw::before,.cfw::after{content:'';position:absolute;top:0;bottom:4px;width:36px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
+.cfw::before{left:0;background:linear-gradient(to right,var(--bg),transparent)}.cfw::after{right:0;background:linear-gradient(to left,var(--bg) 15%,transparent)}
+.cfw.fl::before,.cfw.fr::after{opacity:1}
 .cd.dim{opacity:.22}
 .conf{border:1.5px solid var(--open);background:var(--opensoft);margin-bottom:14px}
 .conf h2{color:var(--open);display:flex;gap:8px;align-items:center}
@@ -335,7 +345,7 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 .sec{margin-top:22px}
 .sec>h2{margin-bottom:12px}
 .empty{padding:18px;text-align:center;color:var(--mut);font-size:15px}
-@media(prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}[data-view].vr{animation:vin-r .28s cubic-bezier(.2,.8,.2,1)}[data-view].vl{animation:vin-l .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin-r{from{opacity:0;transform:translateX(18px)}}@keyframes vin-l{from{opacity:0;transform:translateX(-18px)}}}
 @media(max-width:600px){table{font-size:14px}.card{padding:16px}}
 </style>
 </head>
@@ -602,7 +612,9 @@ const chg=(cur,prev)=>{if(!prev&&!cur)return'<span class="chg mut">±0 %</span>'
 /* ---------- Ansichten ---------- */
 let view='uebersicht',cm=mKey(today()),range=6,selM=null;
 const V=['uebersicht','kalender','statistik','einstellungen'];
-function go(){const h=location.hash.slice(1);view=V.includes(h)?h:'uebersicht';$$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+view);D.body.classList.toggle('nofab',view==='einstellungen');$$('a[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render(true);window.scrollTo(0,0)}
+function cfFade(el){const m=el.scrollWidth-el.clientWidth,w=el.parentElement;w.classList.toggle('fl',el.scrollLeft>2);w.classList.toggle('fr',el.scrollLeft<m-2)}
+let prevView=null;
+function go(){const h=location.hash.slice(1);view=V.includes(h)?h:'uebersicht';$$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+view);D.body.classList.toggle('nofab',view==='einstellungen');$$('a[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render(true);window.scrollTo(0,0);if(prevView&&prevView!==view){const sec=$('#v-'+view),dir=V.indexOf(view)>V.indexOf(prevView)?'vr':'vl';sec.classList.remove('vr','vl');void sec.offsetWidth;sec.classList.add(dir);sec.addEventListener('animationend',()=>sec.classList.remove('vr','vl'),{once:true})}prevView=view}
 addEventListener('hashchange',go);
 function render(force){if(view==='uebersicht')rDash();else if(view==='kalender')rCal();else if(view==='statistik')rStats();else if(force||!$('#v-einstellungen').contains(D.activeElement))rSet()}
 function renderNonSettings(){if(view!=='einstellungen')render()}
@@ -693,7 +705,7 @@ function rCal(){const c=compute(),t=c.t,f=parse(cm+'-01'),lead=(f.getDay()+6)%7,
  $('#v-kalender').innerHTML=`
  <div class="calhead"><h1>${mName(cm)}${isLocked(cm)?`<span class="mclosed"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Monat abgeschlossen</span>`:''}</h1><button class="iconbtn" id="mPrev" aria-label="Vorheriger Monat"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="btn sm" id="mNow" style="min-height:44px">Heute</button><button class="iconbtn" id="mNext" aria-label="Nächster Monat"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
  ${confCard()}
- <div class="cfil" role="group" aria-label="Kalender filtern">${CALF.map(([v,n])=>{const cn=v==='all'?0:fcount(v);return`<button data-calf="${v}" aria-pressed="${calF===v}"${v!=='all'&&!cn&&calF!==v?' disabled':''}>${n}${v==='all'?'':` <small>${cn}</small>`}</button>`}).join('')}</div>
+ <div class="cfw"><div class="cfil" role="group" aria-label="Kalender filtern">${CALF.map(([v,n])=>{const cn=v==='all'?0:fcount(v);return`<button data-calf="${v}" aria-pressed="${calF===v}"${v!=='all'&&!cn&&calF!==v?' disabled':''}>${n}${v==='all'?'':` <small>${cn}</small>`}</button>`}).join('')}</div></div>
  <div class="calwrap"><div>
   <div class="cal" id="calGrid">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
   <div class="legend"><span><i style="background:var(--ink)"></i>Gearbeitet (Std.)</span><span><i style="background:var(--yelsoft);box-shadow:inset 0 3px 0 var(--yel)"></i>Geplant (oben Beginn, unten Ende)</span><span><i style="border:1.5px solid var(--open)"></i>Ist-Zeit fehlt</span><span><i style="background:var(--holsoft);border:1px solid var(--hol)"></i>Feiertag</span>${showFer()?'<span><i style="box-shadow:inset 0 4px 0 var(--fer);border:1px solid var(--line)"></i>Schulferien</span>':''}</div>
@@ -707,7 +719,7 @@ function rCal(){const c=compute(),t=c.t,f=parse(cm+'-01'),lead=(f.getDay()+6)%7,
  </div></div>`;
  bindMonth(cm);
  {const em=$('#entMore');if(em)em.addEventListener('toggle',()=>{entOpen=em.open})}
- $('#mPrev').onclick=()=>{cm=addMonths(cm,-1);rCal()};$('#mNext').onclick=()=>{cm=addMonths(cm,1);rCal()};$$('[data-calf]').forEach(b=>b.onclick=()=>{const sx=$('.cfil').scrollLeft;calF=b.dataset.calf;if(calF!=='all')entOpen=true;rCal();const cf=$('.cfil');if(cf)cf.scrollLeft=sx});
+ $('#mPrev').onclick=()=>{cm=addMonths(cm,-1);rCal()};$('#mNext').onclick=()=>{cm=addMonths(cm,1);rCal()};$$('[data-calf]').forEach(b=>b.onclick=()=>{const sx=$('.cfil').scrollLeft;calF=b.dataset.calf;if(calF!=='all')entOpen=true;rCal();const cf=$('.cfil');if(cf){cf.scrollLeft=sx;cfFade(cf)}});{const cf=$('.cfil');if(cf){cfFade(cf);cf.addEventListener('scroll',()=>cfFade(cf),{passive:true})}}
  $('#mNow').onclick=()=>{cm=mKey(today());rCal()};
  const g=$('#calGrid');let sx=null;g.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});g.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70){cm=addMonths(cm,dx<0?1:-1);rCal()}},{passive:true})}
 
