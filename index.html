@@ -180,6 +180,9 @@ a.btn{text-decoration:none;color:inherit}
 .cd .hn{font-size:13px;line-height:1.15;color:var(--hol);font-weight:600;padding-left:3px;display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd .v{margin-top:auto;font-size:13px;font-weight:700;border-radius:8px;padding:2px 1px;display:flex;justify-content:center;align-items:center;white-space:nowrap;overflow:hidden;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .cd .v.a{background:var(--ink);color:var(--bg)}
+.cd .v.pp{flex-direction:column;align-items:center;gap:0;padding:2px 1px;background:var(--yelsoft);color:var(--yelink);box-shadow:inset 0 3px 0 var(--yel);border-radius:6px;line-height:1.12;letter-spacing:-.04em;padding-top:4px}
+.cd .v.pp b{font-size:12px;font-weight:800}.cd .v.pp small{font-size:11px;font-weight:600;opacity:.85}
+@media(min-width:700px){.cd .v.pp b{font-size:13px}.cd .v.pp small{font-size:12px}}
 .cd .v.p{background:var(--yel);color:var(--on)}
 .cd .v.o{background:transparent;color:var(--open);border:1.5px solid var(--open)}
 .cd.fer{box-shadow:inset 0 4px 0 var(--fer)}
@@ -661,23 +664,24 @@ function mjCard(c){const j=minijob(c,c.cm),cls=j.p>=100?'o':j.p>=80?'w':'';
  if(j.p<100&&j.fc>j.lim)al+=`<div class="alert o">Prognose: Mit den geplanten Schichten überschreitest du die Grenze um ${money(j.fc-j.lim)}.</div>`;
  const y=+c.cm.slice(0,4);const note=y>MILO_LAST_YEAR&&st().milo?.[y]==null?`<div class="alert i">Für ${y} ist noch kein gesetzlicher Mindestlohn hinterlegt – es wird der letzte bekannte Wert verwendet. Bitte in den Einstellungen prüfen.</div>`:'';
  return`<div class="card mj ${j.p>100?'over':''}"><h2>Minijob-Grenze ${MON[+c.cm.slice(5)-1]}</h2>
- <div class="slab"><div class="l">Bereits verdient</div><div class="v num">${money(j.earned)}</div><div class="s num">von ${money(j.lim)} Verdienstgrenze</div></div>
+ <div class="slab"><div class="l">Bereits verdient</div><div class="v num">${money(j.earned)}</div></div>
  <div class="prog ${cls}" role="progressbar" aria-valuenow="${Math.round(j.p)}" aria-valuemin="0" aria-valuemax="100" aria-label="Verdienstgrenze ausgeschöpft">
   <div class="pf" style="left:0;width:${fcW}%"></div><div class="f" style="width:${Math.min(100,j.p)}%"></div>
   ${[80,90].map(v=>`<div class="tk" style="left:${v}%"></div>`).join('')}</div>
- <div class="pl num"><span>${j.left>=0?`Noch verfügbar <b>${money(j.left)}</b>`:`<b style="color:var(--bad)">Überschritten um ${money(-j.left)}</b>`}</span><b>${pct(j.p)}</b></div>${al}${note}
+ <div class="pl num"><span>Verdienstgrenze <b>${money(j.lim)}</b></span><b>${pct(j.p)}</b></div><div class="pl num" style="margin-top:2px">${j.left>=0?`<span>Noch verfügbar <b>${money(j.left)}</b></span>`:`<b style="color:var(--bad)">Überschritten um ${money(-j.left)}</b>`}</div>${al}${note}
  <details class="more" id="mjMore"${mjOpen?' open':''}><summary>Details</summary><dl class="kv num"><dt>Verdienstgrenze</dt><dd>${money(j.lim)}</dd><dt>Bisher verdient</dt><dd>${money(j.earned)}</dd><dt>Noch verfügbar</dt><dd>${money(Math.max(0,j.left))}</dd><dt>Ausgeschöpft</dt><dd>${pct(j.p)}</dd><dt>Prognose Monatsende</dt><dd>${money(j.fc)}</dd><dt>Jahr ${c.cm.slice(0,4)}</dt><dd>${money(j.ye)} / ${money(j.yl)}</dd></dl>
  <p class="hint" style="margin-top:10px">Grenze = Mindestlohn ${dec(j.milo)} € × 130 h ÷ 3, aufgerundet. Striche im Balken: 80 % und 90 %. Schraffiert: Prognose inkl. geplanter Schichten.</p></details></div>`}
 let mjOpen=false;
 D.addEventListener('toggle',e=>{if(e.target.id==='mjMore')mjOpen=e.target.open},true);
 
 /* Kalender */
+const hShort=t=>t.endsWith(':00')?String(+t.slice(0,2)):t.replace(/^0/,'');
 let entOpen=false,calF='all';
 const CALF=[['all','Alle'],['open','Ist-Zeit fehlt'],['plan','Geplant'],['work','Gearbeitet'],['hol','Feiertagsarbeit'],['note','Mit Notiz']];
 function calMatch(f,k,d,t){if(f==='all')return true;if(!d)return false;switch(f){case'open':return!d.a&&!!d.p&&k<t;case'plan':return!d.a&&!!d.p&&k>=t;case'work':return!!d.a;case'hol':return!!d.a&&!!holAt(k);case'note':return!!((d.a&&d.a.n)||(d.p&&d.p.n))}return true}
 function rCal(){const c=compute(),t=c.t,f=parse(cm+'-01'),lead=(f.getDay()+6)%7,start=addDays(cm+'-01',-lead),m=mon(c,cm),j=minijob(c,cm);
  let cells='';for(let i=0;i<42;i++){const k=addDays(start,i);if(i>=35&&mKey(k)!==cm&&i%7===0)break;const d=S.days[k]||{},dt=parse(k),h=holAt(k),fe=ferAt(k),out=mKey(k)!==cm,we=dt.getDay()%6===0;
-  let v='';if(d.a)v=`<span class="v a num">${durS(dayMin(d))}</span>`;else if(d.p)v=k<t?`<span class="v o">offen</span>`:`<span class="v p">Plan</span>`;
+  let v='';if(d.a)v=`<span class="v a num">${durS(dayMin(d))}</span>`;else if(d.p)v=k<t?`<span class="v o">offen</span>`:`<span class="v pp num"><b>${hShort(d.p.s)}</b><small>${hShort(d.p.e)}</small></span>`;
   const dimC=calF!=='all'&&!out&&!calMatch(calF,k,S.days[k],t);
   cells+=`<button class="cd${dimC?' dim':''}${out?' out':''}${we?' we':''}${k===t?' td':''}${h?' hol':''}${fe?' fer':''}" data-day="${k}" aria-label="${longDate(k)}${h?', '+esc(h):''}${fe?', '+esc(fe):''}${d.a?', gearbeitet '+dur(dayMin(d)):d.p?`, geplant ${d.p.s} bis ${d.p.e} Uhr`:''}"><span class="n"><span>${dt.getDate()}</span>${h?'<i class="dot"></i>':''}</span>${h?`<span class="hn">${esc(h)}</span>`:''}${v}</button>`}
  const ksAll=Object.keys(S.days).filter(k=>mKey(k)===cm).sort(),ks=ksAll.filter(k=>calMatch(calF,k,S.days[k],t));
@@ -689,7 +693,7 @@ function rCal(){const c=compute(),t=c.t,f=parse(cm+'-01'),lead=(f.getDay()+6)%7,
  <div class="cfil" role="group" aria-label="Kalender filtern">${CALF.map(([v,n])=>{const cn=v==='all'?0:fcount(v);return`<button data-calf="${v}" aria-pressed="${calF===v}"${v!=='all'&&!cn&&calF!==v?' disabled':''}>${n}${v==='all'?'':` <small>${cn}</small>`}</button>`}).join('')}</div>
  <div class="calwrap"><div>
   <div class="cal" id="calGrid">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
-  <div class="legend"><span><i style="background:var(--ink)"></i>Gearbeitet (Std.)</span><span><i style="background:var(--yel)"></i>Geplant</span><span><i style="border:1.5px solid var(--open)"></i>Ist-Zeit fehlt</span><span><i style="background:var(--holsoft);border:1px solid var(--hol)"></i>Feiertag</span>${showFer()?'<span><i style="box-shadow:inset 0 4px 0 var(--fer);border:1px solid var(--line)"></i>Schulferien</span>':''}</div>
+  <div class="legend"><span><i style="background:var(--ink)"></i>Gearbeitet (Std.)</span><span><i style="background:var(--yelsoft);box-shadow:inset 0 3px 0 var(--yel)"></i>Geplant (oben Beginn, unten Ende)</span><span><i style="border:1.5px solid var(--open)"></i>Ist-Zeit fehlt</span><span><i style="background:var(--holsoft);border:1px solid var(--hol)"></i>Feiertag</span>${showFer()?'<span><i style="box-shadow:inset 0 4px 0 var(--fer);border:1px solid var(--line)"></i>Schulferien</span>':''}</div>
  </div>
  <div class="grid" style="align-content:start">
   <div class="grid g2"><div class="card tile"><div class="l">Gearbeitet</div><div class="v num">${hrs(m.min)}</div><div class="s">${m.worked} ${m.worked===1?'Tag':'Tage'}</div></div><div class="card tile"><div class="l">Verdient</div><div class="v num">${money(m.earn)}</div><div class="s num">${st().minijob?pct(j.p)+' der Grenze':''}</div></div>
