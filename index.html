@@ -92,6 +92,7 @@ body.nofab .fab{display:none}
 .tile .s{font-size:14px;color:var(--mut);font-weight:600}
 .mj .slab{background:var(--yel);color:var(--on);border-radius:14px;padding:14px 16px;margin:-2px 0 14px}
 .mj .slab .l{font-size:14px;font-weight:700}
+.mj .slab .s{font-size:13.5px;font-weight:700;opacity:.75;margin-top:2px}
 .mj .slab .v{font-size:clamp(32px,6vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
 .mj.over .slab{background:var(--bad);color:#fff}
 .prog{position:relative;height:16px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 8px}
@@ -628,15 +629,15 @@ function rDash(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=mo
    ${s.minijob?mjCard(c):''}
   </div>
   <div class="grid" style="align-content:start">
-   <div class="card"><div class="row sp" style="margin-bottom:6px"><h2 style="margin:0">Nächste Arbeitstage</h2><button class="btn sm ghost" data-day="${addDays(t,1)}" data-tab="p">+ Planen</button></div>
-    <div class="list">${up.length?up.map(k=>dayRow(k,c)).join(''):'<div class="empty">Noch keine Arbeitstage geplant. Tippe im Kalender auf einen Tag, um ihn zu planen.</div>'}</div>
-    ${open.length?`<h2 style="margin:16px 0 6px;font-size:16px">Ist-Zeit fehlt</h2><div class="list">${open.map(k=>dayRow(k,c,{tab:'a'})).join('')}</div>`:''}
-   </div>
    <div class="grid g2">
     <div class="card tile"><div class="l">${MON[+c.cm.slice(5)-1]}</div><div class="v num">${hrs(m.min)}</div><div class="s num">${money(m.earn)}</div></div>
     <div class="card tile"><div class="l">Diese Woche</div><div class="v num">${hrs(c.wMin)}</div><div class="s num">${money(c.wEarn)}</div></div>
     <div class="card tile"><div class="l">Vormonat</div><div class="v num">${hrs(p.min)}</div><div class="s num">${money(p.earn)}</div></div>
     <div class="card tile"><div class="l">Gesamt</div><div class="v num">${hrs(c.totMin)}</div><div class="s num">${money(c.totEarn)}</div></div>
+   </div>
+   <div class="card"><div class="row sp" style="margin-bottom:6px"><h2 style="margin:0">Nächste Arbeitstage</h2><button class="btn sm ghost" data-day="${addDays(t,1)}" data-tab="p">+ Planen</button></div>
+    <div class="list">${up.length?up.map(k=>dayRow(k,c)).join(''):'<div class="empty">Noch keine Arbeitstage geplant. Tippe im Kalender auf einen Tag, um ihn zu planen.</div>'}</div>
+    ${open.length?`<h2 style="margin:16px 0 6px;font-size:16px">Ist-Zeit fehlt</h2><div class="list">${open.map(k=>dayRow(k,c,{tab:'a'})).join('')}</div>`:''}
    </div>
    <div class="card"><div class="row sp" style="margin-bottom:12px;flex-wrap:nowrap;align-items:flex-start"><h2 style="margin:0;flex:1">Vergleich zum Vormonat</h2><a href="#statistik" class="btn sm" style="flex:none">Zur Statistik <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <div class="cmp">
@@ -660,11 +661,11 @@ function mjCard(c){const j=minijob(c,c.cm),cls=j.p>=100?'o':j.p>=80?'w':'';
  if(j.p<100&&j.fc>j.lim)al+=`<div class="alert o">Prognose: Mit den geplanten Schichten überschreitest du die Grenze um ${money(j.fc-j.lim)}.</div>`;
  const y=+c.cm.slice(0,4);const note=y>MILO_LAST_YEAR&&st().milo?.[y]==null?`<div class="alert i">Für ${y} ist noch kein gesetzlicher Mindestlohn hinterlegt – es wird der letzte bekannte Wert verwendet. Bitte in den Einstellungen prüfen.</div>`:'';
  return`<div class="card mj ${j.p>100?'over':''}"><h2>Minijob-Grenze ${MON[+c.cm.slice(5)-1]}</h2>
- <div class="slab"><div class="l">${j.left>=0?'Noch verfügbar':'Überschritten um'}</div><div class="v num">${money(Math.abs(j.left))}</div></div>
+ <div class="slab"><div class="l">Bereits verdient</div><div class="v num">${money(j.earned)}</div><div class="s num">von ${money(j.lim)} Verdienstgrenze</div></div>
  <div class="prog ${cls}" role="progressbar" aria-valuenow="${Math.round(j.p)}" aria-valuemin="0" aria-valuemax="100" aria-label="Verdienstgrenze ausgeschöpft">
   <div class="pf" style="left:0;width:${fcW}%"></div><div class="f" style="width:${Math.min(100,j.p)}%"></div>
   ${[80,90].map(v=>`<div class="tk" style="left:${v}%"></div>`).join('')}</div>
- <div class="pl num"><span><b>${money(j.earned)}</b> von ${money(j.lim)}</span><b>${pct(j.p)}</b></div>${al}${note}
+ <div class="pl num"><span>${j.left>=0?`Noch verfügbar <b>${money(j.left)}</b>`:`<b style="color:var(--bad)">Überschritten um ${money(-j.left)}</b>`}</span><b>${pct(j.p)}</b></div>${al}${note}
  <details class="more" id="mjMore"${mjOpen?' open':''}><summary>Details</summary><dl class="kv num"><dt>Verdienstgrenze</dt><dd>${money(j.lim)}</dd><dt>Bisher verdient</dt><dd>${money(j.earned)}</dd><dt>Noch verfügbar</dt><dd>${money(Math.max(0,j.left))}</dd><dt>Ausgeschöpft</dt><dd>${pct(j.p)}</dd><dt>Prognose Monatsende</dt><dd>${money(j.fc)}</dd><dt>Jahr ${c.cm.slice(0,4)}</dt><dd>${money(j.ye)} / ${money(j.yl)}</dd></dl>
  <p class="hint" style="margin-top:10px">Grenze = Mindestlohn ${dec(j.milo)} € × 130 h ÷ 3, aufgerundet. Striche im Balken: 80 % und 90 %. Schraffiert: Prognose inkl. geplanter Schichten.</p></details></div>`}
 let mjOpen=false;
@@ -676,9 +677,9 @@ const CALF=[['all','Alle'],['open','Ist-Zeit fehlt'],['plan','Geplant'],['work',
 function calMatch(f,k,d,t){if(f==='all')return true;if(!d)return false;switch(f){case'open':return!d.a&&!!d.p&&k<t;case'plan':return!d.a&&!!d.p&&k>=t;case'work':return!!d.a;case'hol':return!!d.a&&!!holAt(k);case'note':return!!((d.a&&d.a.n)||(d.p&&d.p.n))}return true}
 function rCal(){const c=compute(),t=c.t,f=parse(cm+'-01'),lead=(f.getDay()+6)%7,start=addDays(cm+'-01',-lead),m=mon(c,cm),j=minijob(c,cm);
  let cells='';for(let i=0;i<42;i++){const k=addDays(start,i);if(i>=35&&mKey(k)!==cm&&i%7===0)break;const d=S.days[k]||{},dt=parse(k),h=holAt(k),fe=ferAt(k),out=mKey(k)!==cm,we=dt.getDay()%6===0;
-  let v='';if(d.a)v=`<span class="v a num">${durS(dayMin(d))}</span>`;else if(d.p)v=k<t?`<span class="v o">offen</span>`:`<span class="v p num">${d.p.s.slice(0,2).replace(/^0/,'')}–${d.p.e.slice(0,2).replace(/^0/,'')}</span>`;
+  let v='';if(d.a)v=`<span class="v a num">${durS(dayMin(d))}</span>`;else if(d.p)v=k<t?`<span class="v o">offen</span>`:`<span class="v p">Plan</span>`;
   const dimC=calF!=='all'&&!out&&!calMatch(calF,k,S.days[k],t);
-  cells+=`<button class="cd${dimC?' dim':''}${out?' out':''}${we?' we':''}${k===t?' td':''}${h?' hol':''}${fe?' fer':''}" data-day="${k}" aria-label="${longDate(k)}${h?', '+esc(h):''}${fe?', '+esc(fe):''}${d.a?', gearbeitet '+dur(dayMin(d)):d.p?', geplant':''}"><span class="n"><span>${dt.getDate()}</span>${h?'<i class="dot"></i>':''}</span>${h?`<span class="hn">${esc(h)}</span>`:''}${v}</button>`}
+  cells+=`<button class="cd${dimC?' dim':''}${out?' out':''}${we?' we':''}${k===t?' td':''}${h?' hol':''}${fe?' fer':''}" data-day="${k}" aria-label="${longDate(k)}${h?', '+esc(h):''}${fe?', '+esc(fe):''}${d.a?', gearbeitet '+dur(dayMin(d)):d.p?`, geplant ${d.p.s} bis ${d.p.e} Uhr`:''}"><span class="n"><span>${dt.getDate()}</span>${h?'<i class="dot"></i>':''}</span>${h?`<span class="hn">${esc(h)}</span>`:''}${v}</button>`}
  const ksAll=Object.keys(S.days).filter(k=>mKey(k)===cm).sort(),ks=ksAll.filter(k=>calMatch(calF,k,S.days[k],t));
  const fcount=f=>ksAll.filter(k=>calMatch(f,k,S.days[k],t)).length;
  const hols=Object.entries(holidays(+cm.slice(0,4))).filter(([k])=>mKey(k)===cm&&!S.days[k]);
@@ -1029,7 +1030,7 @@ function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),fe=ferAt(k),c=compute(),
  <div class="fs">
   <label class="fl">Beginn<span class="inrow"><input type="time" id="fS" value="${esc(f.s)}" required>${T?'<button type="button" class="chip" data-now="fS">Jetzt</button>':''}</span><small class="ferr" id="fSErr"></small></label>
   <label class="fl">Ende<span class="inrow"><input type="time" id="fE" value="${esc(f.e)}" required>${T?'<button type="button" class="chip" data-now="fE">Jetzt</button>':''}</span><small class="ferr" id="fEErr"></small></label>
-  ${T&&d.p?`<button type="button" class="btn sm" id="fCopy" style="grid-column:1/-1;justify-self:start;margin-top:-4px">↳ Geplante Zeit übernehmen (${d.p.s}–${d.p.e})</button>`:''}
+  ${T&&d.p?`<button type="button" class="btn sm" id="fCopy" style="grid-column:1/-1;justify-self:start;margin-top:-4px;display:inline-flex;align-items:center;gap:6px"><svg class="i" viewBox="0 0 24 24" style="width:17px;height:17px;flex:none"><path d="M6 4v6a4 4 0 0 0 4 4h9M15 10l4 4-4 4"/></svg>Geplante Zeit übernehmen (${d.p.s}–${d.p.e})</button>`:''}
   <label class="fl full">Pause in Minuten${T?'':' (optional)'}<input type="number" id="fB" min="0" step="1" inputmode="numeric" value="${esc(f.b||0)}"></label>
   <div class="chips one">${[0,15,30,45,60].map(v=>`<button type="button" class="chip" data-pause="${v}" aria-pressed="${+(f.b||0)===v}">${v} min</button>`).join('')}</div>
   <label class="fl full">Notiz (optional)<textarea id="fN" maxlength="500">${esc(f.n||'')}</textarea></label>
