@@ -415,7 +415,9 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 :root[data-look=neu] .arch{border:0;background:var(--soft)}
 /* Kalender */
 :root[data-look=neu] .cal{gap:5px}
-:root[data-look=neu] .cd{border:0;background:var(--card);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+:root[data-look=neu] .cd{border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);background:var(--card);border-radius:14px;box-shadow:none}
+:root[data-look=neu] .cal .wd{text-align:left;padding-left:7px}
+:root[data-look=neu] .cd.td{border-color:var(--yel)}
 :root[data-look=neu] .cd:hover{box-shadow:inset 0 0 0 1.5px var(--mut)}
 :root[data-look=neu] .cd.we{background:color-mix(in srgb,var(--card) 55%,var(--bg))}
 :root[data-look=neu] .cd.out{opacity:.3;box-shadow:none}
