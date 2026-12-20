@@ -433,9 +433,9 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 @media(min-width:700px){:root[data-look=neu] .sheet{border-radius:28px}}
 :root[data-look=neu] .sheet .card{box-shadow:none;background:var(--card)}
 /* Untere Leiste schwebend */
-:root[data-look=neu] .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border:0;border-radius:30px;background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 10px 30px rgba(0,0,0,.14)}
+:root[data-look=neu] .tabbar{left:0;right:0;bottom:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border:0;border-radius:24px 24px 0 0;background:var(--card);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 10px 30px rgba(0,0,0,.14)}
 :root[data-look=neu] .tabbar a{border-radius:24px;font-weight:600;font-size:12px}
-:root[data-look=neu] .fab{bottom:calc(92px + env(safe-area-inset-bottom));background:var(--yel);color:var(--on);box-shadow:0 0 22px color-mix(in srgb,var(--yel) 50%,transparent),0 1px 4px rgba(0,0,0,.12)}
+:root[data-look=neu] .fab{bottom:calc(84px + env(safe-area-inset-bottom));background:var(--yel);color:var(--on);box-shadow:0 0 22px color-mix(in srgb,var(--yel) 50%,transparent),0 1px 4px rgba(0,0,0,.12)}
 :root[data-look=neu] .toast{bottom:calc(160px + env(safe-area-inset-bottom));border-radius:18px}
 @media(min-width:900px){
  :root[data-look=neu] nav.side{border-right:0;background:var(--card)}
@@ -446,6 +446,7 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 }
 
 /* ===== Neu aufgebaut ===== */
+:root[data-look=neu] #fCopy,:root[data-look=neu] #fDelPlan{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:40;pointer-events:none}
 @media(max-width:899px){main{padding-top:calc(18px + env(safe-area-inset-top))!important}}
 :root[data-look=neu] .nsls{display:grid;gap:8px}
@@ -1281,7 +1282,7 @@ if(!window.claude?.use&&'serviceWorker'in navigator&&location.protocol==='https:
 
 /* ---------- Tagesdialog ---------- */
 let sk=null,stab='a';
-const canPlan=k=>k>=today()||!!(S.days[k]&&S.days[k].p);
+const canPlan=k=>k>=today();
 let lockY=0,locked=false;
 function syncLock(){const on=!$('#ov').hidden||!$('#cov').hidden;if(on===locked)return;locked=on;const b=D.body.style;
  if(on){lockY=window.scrollY;Object.assign(b,{position:'fixed',top:-lockY+'px',left:'0',right:'0',width:'100%',overflow:'hidden'})}
@@ -1312,7 +1313,7 @@ function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),fe=ferAt(k),c=compute(),
  <div class="fs">
   <label class="fl">Beginn<span class="inrow"><input type="time" id="fS" value="${esc(f.s)}" required>${T?'<button type="button" class="chip" data-now="fS">Jetzt</button>':''}</span><small class="ferr" id="fSErr"></small></label>
   <label class="fl">Ende<span class="inrow"><input type="time" id="fE" value="${esc(f.e)}" required>${T?'<button type="button" class="chip" data-now="fE">Jetzt</button>':''}</span><small class="ferr" id="fEErr"></small></label>
-  ${T&&d.p?`<button type="button" class="btn sm" id="fCopy" style="grid-column:1/-1;justify-self:start;margin-top:-4px;display:inline-flex;align-items:center;gap:6px"><svg class="i" viewBox="0 0 24 24" style="width:17px;height:17px;flex:none"><path d="M6 4v6a4 4 0 0 0 4 4h9M15 10l4 4-4 4"/></svg>Geplante Zeit übernehmen (${d.p.s}–${d.p.e})</button>`:''}
+  ${T&&d.p?`<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:-4px"><button type="button" class="btn sm" id="fCopy" style="display:inline-flex;align-items:center;gap:6px"><svg class="i" viewBox="0 0 24 24" style="width:17px;height:17px;flex:none"><path d="M6 4v6a4 4 0 0 0 4 4h9M15 10l4 4-4 4"/></svg>Geplante Zeit übernehmen (${d.p.s}–${d.p.e})</button>${!canPlan(k)&&!LK?'<button type="button" class="btn sm dan" id="fDelPlan">Planung löschen</button>':''}</div>`:''}
   <label class="fl full">Pause in Minuten${T?'':' (optional)'}<input type="number" id="fB" min="0" step="1" inputmode="numeric" value="${esc(f.b||0)}"></label>
   <div class="chips one">${[0,15,30,45,60].map(v=>`<button type="button" class="chip" data-pause="${v}" aria-pressed="${+(f.b||0)===v}">${v} min</button>`).join('')}</div>
   <label class="fl full">Notiz (optional)<textarea id="fN" maxlength="500">${esc(f.n||'')}</textarea></label>
@@ -1334,6 +1335,7 @@ function rSheet(){const k=sk,d=S.days[k]||{},h=holAt(k),fe=ferAt(k),c=compute(),
  $$('[data-st]').forEach(b=>b.onclick=()=>{stab=b.dataset.st;rSheet()});
  $$('[data-now]').forEach(b=>b.onclick=()=>{const n=new Date();$('#'+b.dataset.now).value=pad(n.getHours())+':'+pad(n.getMinutes());upd()});
  $$('[data-pause]').forEach(b=>b.onclick=()=>{$('#fB').value=b.dataset.pause;upd()});
+ {const dp=$('#fDelPlan');if(dp)dp.onclick=()=>{const k=sk,prev=setDay(k,'p',null);rSheet();toast('Plan gelöscht',()=>{restoreDay(k,prev);if(!$('#ov').hidden&&sk===k)rSheet()})}}
  const rep=$('#fRep');if(rep)rep.onchange=()=>{$('#fRepTo').disabled=!rep.checked};
  const cp=$('#fCopy');if(cp)cp.onclick=()=>{$('#fS').value=d.p.s;$('#fE').value=d.p.e;$('#fB').value=d.p.b||0;upd()};
  const ul=$('#fUnlock');if(ul)ul.onclick=async()=>{if(await unlockMonth(mKey(k)))rSheet()};
