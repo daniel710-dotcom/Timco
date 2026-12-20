@@ -433,9 +433,9 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 @media(min-width:700px){:root[data-look=neu] .sheet{border-radius:28px}}
 :root[data-look=neu] .sheet .card{box-shadow:none;background:var(--card)}
 /* Untere Leiste schwebend */
-:root[data-look=neu] .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border:0;border-radius:30px;background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 10px 30px rgba(0,0,0,.14)}
+:root[data-look=neu] .tabbar{left:12px;right:12px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 16px));padding:6px;border:0;border-radius:30px;background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 10px 30px rgba(0,0,0,.14)}
 :root[data-look=neu] .tabbar a{border-radius:24px;font-weight:600;font-size:12px}
-:root[data-look=neu] .fab{bottom:calc(92px + env(safe-area-inset-bottom));background:var(--yel);color:var(--on);box-shadow:0 0 22px color-mix(in srgb,var(--yel) 50%,transparent),0 1px 4px rgba(0,0,0,.12)}
+:root[data-look=neu] .fab{bottom:calc(max(8px,calc(env(safe-area-inset-bottom) - 16px)) + 82px);background:var(--yel);color:var(--on);box-shadow:0 0 22px color-mix(in srgb,var(--yel) 50%,transparent),0 1px 4px rgba(0,0,0,.12)}
 :root[data-look=neu] .toast{bottom:calc(160px + env(safe-area-inset-bottom));border-radius:18px}
 @media(min-width:900px){
  :root[data-look=neu] nav.side{border-right:0;background:var(--card)}
@@ -446,7 +446,7 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 }
 
 /* ===== Neu aufgebaut ===== */
-@media(max-width:899px){:root[data-look=neu] body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 40px);background:var(--bg);z-index:19;pointer-events:none}}
+@media(max-width:899px){:root[data-look=neu] body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(max(8px,calc(env(safe-area-inset-bottom) - 16px)) + 30px);background:var(--bg);z-index:19;pointer-events:none}}
 :root[data-look=neu] #fCopy,:root[data-look=neu] #fDelPlan{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:40;pointer-events:none}
 @media(max-width:899px){main{padding-top:calc(18px + env(safe-area-inset-top))!important}}
