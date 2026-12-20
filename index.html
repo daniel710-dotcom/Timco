@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -427,7 +427,7 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 /* Monatsabschluss, Fenster */
 :root[data-look=neu] .card.mc{padding:0}:root[data-look=neu] .mc .hd .btn{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 :root[data-look=neu] .mc .hd{background:var(--soft)}
-:root[data-look=neu] .mc .hd .ic{background:var(--card)}:root[data-look=neu] .mc .doc .ic{background:var(--soft)}
+:root[data-look=neu] .mc .hd .ic{background:var(--card)}:root[data-look=neu] .mc.lk .hd{background:var(--yelsoft)}:root[data-look=neu] .mc.lk .hd .ic{background:var(--yel);color:#111}:root[data-look=neu] .mc .doc .ic{background:var(--soft)}
 :root[data-look=neu] .lockbar{background:var(--card);box-shadow:var(--sh)}
 :root[data-look=neu] .sheet{border-radius:28px 28px 0 0}
 @media(min-width:700px){:root[data-look=neu] .sheet{border-radius:28px}}
@@ -446,6 +446,8 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 }
 
 /* ===== Neu aufgebaut ===== */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:40;pointer-events:none}
+@media(max-width:899px){main{padding-top:calc(18px + env(safe-area-inset-top))!important}}
 :root[data-look=neu] .nsls{display:grid;gap:8px}
 :root[data-look=neu] .nsl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;border-radius:18px;background:var(--soft);-webkit-tap-highlight-color:transparent}
 :root[data-look=neu] .nsd{width:50px;height:50px;border-radius:14px;background:var(--card);display:grid;place-items:center;align-content:center;line-height:1;flex:none}
@@ -805,7 +807,7 @@ function go(){const h=location.hash.slice(1);view=V.includes(h)?h:'uebersicht';{
 addEventListener('hashchange',go);
 {let sx=0,sy=0,st=0,ok=false,drag=false,sec=null,nb=null,nbDir=0,busy=false,W=0;
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const RN={uebersicht:()=>rDash(),kalender:()=>rCal(),statistik:()=>rStats(),einstellungen:()=>rSet()};
+const RN={uebersicht:()=>(isNeu()?rDashN:rDash)(),kalender:()=>rCal(),statistik:()=>rStats(),einstellungen:()=>rSet()};
 const skip=t=>!t||t.closest('input,textarea,select,.cfil,.scroll,.sheet,#ov,#cov,.tabbar,nav.side,[data-noswipe]');
 const EASE='cubic-bezier(.22,1,.36,1)';
 const clr=el=>{if(!el)return;['position','top','left','width','transform','transition','pointerEvents','willChange','opacity'].forEach(k=>el.style[k]='')};
@@ -1203,6 +1205,7 @@ function ferList(mk){if(!showFer())return'';const a=mk+'-01',b=mk+'-31',L=FER[st
 const SEAL=(t='')=>`<span class="seal"${t?'':' style="padding:3px" title="Abgeschlossen"'}><i><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>${t}</span>`;
 const ICO={lock:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>',open:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 7.7-1.5"/></svg>',doc:'<svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',dl:'<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',warn:'<svg class="i" viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>',
  pause:'<svg class="i" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/></svg>',star:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>',note:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
+function pdfRate(mk,R){const ks=Object.keys(S.days).filter(k=>mKey(k)===mk&&S.days[k].a).sort();if(!ks.length)return money(rateAt(mk+'-15',R));const P=[];let last;for(const k of ks){let e=R[0];for(const x of R)if(x.from<=k)e=x;if(e!==last){P.push([e&&e.from>mk+'-01'?e.from:k,rateAt(k,R)]);last=e}}if(P.length===1)return money(P[0][1]);return P.map(([k,r],i)=>(i?'ab '+parse(k).getDate()+'.'+(parse(k).getMonth()+1)+'.: ':'')+money(r)).join(', ')}
 function monthCard(mk,c){const m=mon(c,mk),s=st(),pay=(s.pay||{})[mk],LK=isLocked(mk),has=pay!=null&&pay!=='',cur=mKey(today());const diff=has?(+pay)-m.earn:0,ok=has&&Math.abs(diff)<0.005;
  const nx=addMonths(mk,1),man=(s.locked||{})[mk];
  const status=LK?(man?'Abgeschlossen am '+fmtTS(man).slice(0,10):'Automatisch abgeschlossen'):mk<cur?'Zum Bearbeiten entsperrt':mk===cur?`Offen · schließt am 1. ${MON[+nx.slice(5)-1]} automatisch`:'Offen';
@@ -1237,7 +1240,7 @@ async function pdfMonth(mk){toast('Stundenzettel wird erstellt …');
   styles:{font:'helvetica',fontSize:9,cellPadding:1.8,lineColor:[220,224,229],lineWidth:.2},headStyles:{fillColor:[16,20,24],textColor:255},footStyles:{fillColor:[244,245,247],textColor:20,fontStyle:'bold'},
   columnStyles:{0:{cellWidth:16},1:{cellWidth:10},2:{cellWidth:15},3:{cellWidth:15},4:{cellWidth:16},5:{cellWidth:20,halign:'right'},6:{cellWidth:13,halign:'right'},...(fixed?{}:{7:{cellWidth:22,halign:'right'}})},margin:{left:15,right:15}});
  y=doc.lastAutoTable.finalY+8;doc.setFontSize(10);
- const sum=[['Arbeitstage',String(m.worked)],['Gesamtstunden',dur(m.min)+' ('+dec(m.min/60)+' Std.)'],...(fixed?[['Festgehalt',money(+s.salary||0)]]:[['Stundenlohn',R.length>1?'siehe Verdienst je Tag':money(rateAt(mk+'-15',R))],['Verdienst (brutto)',money(m.earn)]])];
+ const sum=[['Arbeitstage',String(m.worked)],['Gesamtstunden',dur(m.min)+' ('+dec(m.min/60)+' Std.)'],...(fixed?[['Festgehalt',money(+s.salary||0)]]:[['Stundenlohn',pdfRate(mk,R)],['Verdienst (brutto)',money(m.earn)]])];
  if(y>250){doc.addPage();y=20}
  for(const[a,b]of sum){doc.setFont('helvetica','bold');doc.text(a+':',15,y);doc.setFont('helvetica','normal');doc.text(pdfTxt(b),55,y);y+=5.5}
  y=Math.max(y+22,0);if(y>270){doc.addPage();y=40}
