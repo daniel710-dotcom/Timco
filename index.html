@@ -527,7 +527,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 :root[data-look=neu] .nk{text-decoration:none;color:inherit}
 :root[data-look=neu] .nlink{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-radius:var(--r);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;box-shadow:var(--sh)}
 :root[data-look=neu] .nlc{display:flex;align-items:center;gap:8px;color:var(--mut)}:root[data-look=neu] .nlc svg{flex:none;width:18px;height:18px;margin:0;position:static}:root[data-look=neu] .nlc .chg{margin:0}
-:root[data-look=neu] .nhd [data-sync]{flex:0 1 auto;min-width:0;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;padding:5px 10px;box-shadow:none}
+:root[data-look=neu] .nhd [data-sync]{display:inline-flex;margin-top:8px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;padding:5px 10px;box-shadow:none}
 :root[data-look=neu] .nstrip{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 6px}
 :root[data-look=neu] .nstrip>div{display:grid;gap:2px;justify-items:center;text-align:center;padding:0 4px;min-width:0}
 :root[data-look=neu] .nstrip>div+div{border-left:1px solid var(--line)}
@@ -539,7 +539,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 :root[data-look=neu] .ncal{padding:14px 10px 6px}
 :root[data-look=neu] .ncal .legend{padding:0 6px}
 :root[data-look=neu] .calhead h1{font-size:30px;letter-spacing:-.03em}
-@media(max-width:380px){:root[data-look=neu] .nhd [data-sync]{font-size:0;padding:6px;gap:0}:root[data-look=neu] .nstrip b{font-size:14px}:root[data-look=neu] .nhl .amt{font-size:30px}}
+@media(max-width:380px){:root[data-look=neu] .nstrip b{font-size:14px}:root[data-look=neu] .nhl .amt{font-size:30px}}
 </style>
 </head>
 <body>
@@ -901,7 +901,7 @@ function rDashN(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=m
  const open=Object.keys(S.days).filter(k=>k<t&&k>=(s.startDate||'')&&S.days[k].p&&!S.days[k].a).sort().reverse().slice(0,3);
  const chip=(k,i)=>{const d=S.days[k],x=parse(k),hh=holAt(k),dd=Math.round((x-parse(t))/864e5),rel=dd===1?'Morgen':dd===2?'Übermorgen':'in '+dd+' Tagen';return`<button class="nsl${i===0?' first':''}" data-day="${k}"><span class="nsd"><b class="num">${x.getDate()}</b><small>${MSH[x.getMonth()]}</small></span><span class="nsm"><b>${WDL[x.getDay()]}</b><span class="num">${d.p.s}–${d.p.e} Uhr${hh?` · <i class="nsh2">${esc(hh)}</i>`:d.p.n?' · '+esc(d.p.n):''}</span></span><span class="nsr"><b class="num">${dur(planMin(d))}</b><small>${rel}</small></span></button>`};
  $('#v-uebersicht').innerHTML=`
- <div class="nhd"><div class="nhr"><p>${WDL[dt.getDay()]}, ${dt.getDate()}. ${MON[dt.getMonth()]}${s.employer?' · '+esc(s.employer):''}</p><span data-sync></span></div><h1>${hello}</h1></div>
+ <div class="nhd"><div class="nhr"><p>${WDL[dt.getDay()]}, ${dt.getDate()}. ${MON[dt.getMonth()]}${s.employer?' · '+esc(s.employer):''}</p></div><h1>${hello}</h1><span data-sync></span></div>
  ${confCard()}
  <div class="ndash">
  <div class="ncol">
