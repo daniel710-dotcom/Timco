@@ -425,9 +425,9 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 :root[data-look=neu] .cd .v{border-radius:8px;font-weight:600}
 :root[data-look=neu] .cd .v.pp{border-radius:8px}
 /* Monatsabschluss, Fenster */
-:root[data-look=neu] .mc .hd{background:transparent}
-:root[data-look=neu] .mc .sec{border-top-color:var(--soft)}
-:root[data-look=neu] .mc .ic{box-shadow:none;background:var(--soft)}
+:root[data-look=neu] .card.mc{padding:0}:root[data-look=neu] .mc .hd .btn{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+:root[data-look=neu] .mc .hd{background:var(--soft)}
+:root[data-look=neu] .mc .hd .ic{background:var(--card)}:root[data-look=neu] .mc .doc .ic{background:var(--soft)}
 :root[data-look=neu] .lockbar{background:var(--card);box-shadow:var(--sh)}
 :root[data-look=neu] .sheet{border-radius:28px 28px 0 0}
 @media(min-width:700px){:root[data-look=neu] .sheet{border-radius:28px}}
@@ -435,7 +435,7 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 /* Untere Leiste schwebend */
 :root[data-look=neu] .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border:0;border-radius:30px;background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 10px 30px rgba(0,0,0,.14)}
 :root[data-look=neu] .tabbar a{border-radius:24px;font-weight:600;font-size:12px}
-:root[data-look=neu] .fab{bottom:calc(92px + env(safe-area-inset-bottom));background:var(--yel);color:var(--on);box-shadow:0 10px 28px color-mix(in srgb,var(--yel) 45%,transparent),0 2px 6px rgba(0,0,0,.12)}
+:root[data-look=neu] .fab{bottom:calc(92px + env(safe-area-inset-bottom));background:var(--yel);color:var(--on);box-shadow:0 0 22px color-mix(in srgb,var(--yel) 50%,transparent),0 1px 4px rgba(0,0,0,.12)}
 :root[data-look=neu] .toast{bottom:calc(160px + env(safe-area-inset-bottom));border-radius:18px}
 @media(min-width:900px){
  :root[data-look=neu] nav.side{border-right:0;background:var(--card)}
@@ -446,6 +446,20 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 }
 
 /* ===== Neu aufgebaut ===== */
+:root[data-look=neu] .nsls{display:grid;gap:8px}
+:root[data-look=neu] .nsl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;border-radius:18px;background:var(--soft);-webkit-tap-highlight-color:transparent}
+:root[data-look=neu] .nsd{width:50px;height:50px;border-radius:14px;background:var(--card);display:grid;place-items:center;align-content:center;line-height:1;flex:none}
+:root[data-look=neu] .nsd b{font-size:20px;font-weight:700}
+:root[data-look=neu] .nsd small{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;margin-top:2px}
+:root[data-look=neu] .nsl.first .nsd{background:var(--yel);color:#111}
+:root[data-look=neu] .nsl.first .nsd small{color:rgba(0,0,0,.6)}
+:root[data-look=neu] .nsm{flex:1;min-width:0;display:grid;gap:2px}
+:root[data-look=neu] .nsm b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-look=neu] .nsm>span{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-look=neu] .nsh2{font-style:normal;font-weight:700;color:var(--hol)}
+:root[data-look=neu] .nsr{display:grid;justify-items:end;gap:2px;flex:none}
+:root[data-look=neu] .nsr b{font-size:15px;font-weight:700}
+:root[data-look=neu] .nsr small{font-size:12px;color:var(--mut);font-weight:600}
 :root[data-look=neu] .nhd{margin:4px 2px 18px}:root[data-look=neu] .nhr{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}:root[data-look=neu] .nhr p{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root[data-look=neu] .nhd p{margin:0 0 2px;color:var(--mut);font-weight:600;font-size:14px}
 :root[data-look=neu] .nhd h1{margin:0;font-size:32px;letter-spacing:-.03em}
@@ -877,9 +891,9 @@ function rDashN(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=m
  const ws=addDays(t,-((dt.getDay()+6)%7));let wk=[],wmax=240;
  for(let i=0;i<7;i++){const k=addDays(ws,i),d=S.days[k]||{},a=d.a?dayMin(d):0,pl=!d.a&&d.p?planMin(d):0;wk.push({k,a,pl});wmax=Math.max(wmax,a,pl)}
  const week=wk.map(x=>{const dd=parse(x.k),v=x.a||x.pl;return`<button class="wb${x.k===t?' td':''}${x.a?' a':x.pl?' p':''}" data-day="${x.k}" aria-label="${longDate(x.k)}${x.a?', '+dur(x.a)+' gearbeitet':x.pl?', '+dur(x.pl)+' geplant':''}"><span class="wv num">${v?durS(v):''}</span><span class="wt"><i style="height:${v?Math.max(8,v/wmax*100):0}%"></i></span><span class="wl">${WD[dd.getDay()]}</span></button>`}).join('');
- const up=Object.keys(S.days).filter(k=>k>t&&S.days[k].p&&!S.days[k].a).sort().slice(0,8);
+ const up=Object.keys(S.days).filter(k=>k>t&&S.days[k].p&&!S.days[k].a).sort().slice(0,5);
  const open=Object.keys(S.days).filter(k=>k<t&&k>=(s.startDate||'')&&S.days[k].p&&!S.days[k].a).sort().reverse().slice(0,3);
- const chip=k=>{const d=S.days[k],x=parse(k),hh=holAt(k);return`<button class="chp${hh?' hol':''}" data-day="${k}"><span class="cw">${WD[x.getDay()]} · ${x.getDate()}. ${MON[x.getMonth()].slice(0,3)}</span><b class="num">${d.p.s}–${d.p.e}</b><small class="num">${dur(planMin(d))}${hh?' · Feiertag':''}</small></button>`};
+ const chip=(k,i)=>{const d=S.days[k],x=parse(k),hh=holAt(k),dd=Math.round((x-parse(t))/864e5),rel=dd===1?'Morgen':dd===2?'Übermorgen':'in '+dd+' Tagen';return`<button class="nsl${i===0?' first':''}" data-day="${k}"><span class="nsd"><b class="num">${x.getDate()}</b><small>${MSH[x.getMonth()]}</small></span><span class="nsm"><b>${WDL[x.getDay()]}</b><span class="num">${d.p.s}–${d.p.e} Uhr${hh?` · <i class="nsh2">${esc(hh)}</i>`:d.p.n?' · '+esc(d.p.n):''}</span></span><span class="nsr"><b class="num">${dur(planMin(d))}</b><small>${rel}</small></span></button>`};
  $('#v-uebersicht').innerHTML=`
  <div class="nhd"><div class="nhr"><p>${WDL[dt.getDay()]}, ${dt.getDate()}. ${MON[dt.getMonth()]}${s.employer?' · '+esc(s.employer):''}</p><span data-sync></span></div><h1>${hello}</h1></div>
  ${confCard()}
@@ -896,7 +910,7 @@ function rDashN(){const c=compute(),t=c.t,s=st(),td=S.days[t]||{},h=holAt(t),m=m
  </div>
  <div class="ncol">
  <div class="card"><div class="nsh"><h2>Nächste Schichten</h2><button class="btn sm ghost" data-day="${addDays(t,1)}" data-tab="p">+ Planen</button></div>
-  ${up.length?`<div class="chs" data-noswipe>${up.map(chip).join('')}</div>`:'<div class="empty">Noch keine Schichten geplant. Tippe auf „+ Planen“ oder im Kalender auf einen Tag.</div>'}
+  ${up.length?`<div class="nsls">${up.map(chip).join('')}</div>`:'<div class="empty">Noch keine Schichten geplant. Tippe auf „+ Planen“ oder im Kalender auf einen Tag.</div>'}
   ${open.length?`<h3 class="nsub">Ist-Zeit fehlt</h3><div class="list">${open.map(k=>dayRow(k,c,{tab:'a'})).join('')}</div>`:''}
  </div>
  ${j?mjCard(c):''}
